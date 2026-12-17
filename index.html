@@ -383,6 +383,31 @@ input[type=range]{accent-color:var(--oro)}
 }
 @media(min-width:1280px){.secciones{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(min-width:1440px){aside{font-size:16px}aside .sub{font-size:15px}.jugadas.tabla{font-size:16px}}
+/* Inicio en el celular: lo de hoy primero, después todas las secciones en mosaico */
+.in-grupo{display:none}
+@media(max-width:700px){
+ #v-inicio .hero{padding:18px 16px 22px;margin-bottom:18px}
+ #v-inicio .hero h1{font-size:28px;line-height:1.1;margin:0 0 14px}
+ #v-inicio .hero p,#v-inicio .hero .in>div:nth-child(2){display:none}
+ #v-inicio .hero .in>div:first-child{display:flex;flex-direction:column;gap:10px}
+ #v-inicio .meta{order:1;margin:0;padding:12px 14px}
+ #v-inicio .meta strong{font-size:14.5px;line-height:1.35}
+ #v-inicio .seguir{order:2;display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:14px}
+ #v-inicio .seguir div{grid-column:1/-1}
+ #v-inicio .seguir strong{font-size:16px}
+ #v-inicio .seguir button{min-height:48px;width:100%}
+ #v-inicio .kpis{order:3;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0}
+ #v-inicio .kpis div{padding:9px 4px 8px;text-align:center;border-radius:12px}
+ #v-inicio .kpis b{font-size:21px}
+ #v-inicio .kpis span{display:block;font-size:11px;line-height:1.2;margin-top:2px}
+ .in-grupo{display:block;margin:0 0 10px;font:400 22px 'DM Serif Display',Georgia,serif;color:#fbefd8}
+ #v-inicio .secciones{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ #v-inicio .sec{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:14px 12px;min-height:0;text-align:left}
+ #v-inicio .sec .ic{width:40px;height:40px;font-size:23px;margin-bottom:2px;grid-row:auto}
+ #v-inicio .sec strong{font-size:17px;line-height:1.15}
+ #v-inicio .sec .sub{font-size:12px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+ #v-inicio .sec .barra{width:100%;margin-top:auto}
+}
 /* Partidas famosas, Analizar y Coordenadas en el celular */
 .barra-m,#anm-cab,#pam-cab,.co-cab-m{display:none}
 @media(max-width:700px){
@@ -625,6 +650,7 @@ nav a{order:var(--o)}
       </div>
     </div></div>
 
+    <h3 class="grupo in-grupo">Secciones</h3>
     <div class="secciones">
       <button type="button" class="card sec" data-ir="jugar" data-g="♚"><span class="ic" aria-hidden="true">♚</span><strong>Jugar contra el bot</strong><span class="sub" id="in-t-jugar"></span></button>
       <button type="button" class="card sec" data-ir="analizar" data-g="♘"><span class="ic" aria-hidden="true">♘</span><strong>Analizar partidas</strong><span class="sub">Revisa tus partidas de chess.com con Stockfish</span></button>
