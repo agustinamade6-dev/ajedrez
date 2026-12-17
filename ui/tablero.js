@@ -119,15 +119,27 @@
       const ops = legDe(de).filter(m => m.a === a);
       if (!ops.length) return false;
       sel = -1;
-      if (ops.length > 1) {   // coronación: elegir pieza
+      if (ops.length > 1) {   // coronación: columna de piezas sobre la casilla, con opción de cancelar
         const blanco = T.s.turno === 'w';
-        promo.innerHTML = '<div>' + 'qrbn'.split('').map(l => `<button type="button" data-p="${l}" class="${blanco ? 'pw' : 'pb'}" aria-label="Coronar"><svg viewBox="0 0 45 45" width="100%" height="100%"><use href="#pz-${blanco ? 'w' : 'b'}${l.toUpperCase()}"/></svg></button>`).join('') + '</div>';
+        const [cx, cy] = pos(a);
+        const abajo = cy === 0;   // si la casilla está arriba, la columna baja; si está abajo, sube
+        const NOMBRE = { q: 'dama', r: 'torre', b: 'alfil', n: 'caballo' };
+        const piezas = 'qrbn'.split('').map(l => `<button type="button" data-p="${l}" aria-label="Coronar ${NOMBRE[l]}"><svg viewBox="0 0 45 45" width="100%" height="100%"><use href="#pz-${blanco ? 'w' : 'b'}${l.toUpperCase()}"/></svg></button>`);
+        const cancelar = '<button type="button" class="cancelar" aria-label="Cancelar la coronación"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></button>';
+        promo.innerHTML = `<div class="col ${abajo ? 'baja' : 'sube'}" style="left:${cx * 12.5}%;${abajo ? 'top:0' : 'bottom:0'}">` +
+          (abajo ? piezas.join('') + cancelar : cancelar + piezas.reverse().join('')) + '</div>';
         promo.classList.add('si');
-        promo.querySelectorAll('button').forEach(b => b.onclick = () => {
-          promo.classList.remove('si');
+        const cerrar = () => { promo.classList.remove('si'); promo.onclick = null; document.removeEventListener('keydown', tecla); dibujar(); };
+        const tecla = e => { if (e.key === 'Escape') cerrar(); };
+        document.addEventListener('keydown', tecla);
+        promo.onclick = e => {
+          const b = e.target.closest('button[data-p]');
+          if (!b) { cerrar(); return; }   // tocar afuera o la cruz: la jugada no se hace
+          cerrar();
           alMover(ops.find(o => o.prom.toLowerCase() === b.dataset.p));
-        });
+        };
         dibujar();
+        promo.querySelector('button[data-p="q"]').focus({ preventScroll: true });
         return true;
       }
       alMover(ops[0]);

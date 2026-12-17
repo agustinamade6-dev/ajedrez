@@ -78,7 +78,9 @@
     // Material
     const V = { p: 1, n: 3, b: 3, r: 5, q: 9 }, ini = { p: 8, n: 2, b: 2, r: 2, q: 1 };
     const cuenta = c => { const o = {}; for (const p of G.s.b) if (p && M.color(p) === c && p.toLowerCase() !== 'k') o[p.toLowerCase()] = (o[p.toLowerCase()] || 0) + 1; return o; };
-    const comidas = c => { const o = cuenta(c); return 'qrbnp'.split('').map(t => App.GLIFO[t].repeat(Math.max(0, ini[t] - (o[t] || 0)))).join(''); };
+    // REGRESIÓN: en posiciones de práctica las "capturas" se contaban contra el juego completo y salía una fila de piezas que nunca estuvieron
+    const enInicio = c => { const o = {}; for (const p of (G.inicial || G.s).b) if (p && M.color(p) === c && p.toLowerCase() !== 'k') o[p.toLowerCase()] = (o[p.toLowerCase()] || 0) + 1; return o; };
+    const comidas = c => { const o = cuenta(c), base = G.inicial ? enInicio(c) : ini; return 'qrbnp'.split('').map(t => App.GLIFO[t].repeat(Math.max(0, (base[t] || 0) - (o[t] || 0)))).join(''); };
     const valor = c => Object.entries(cuenta(c)).reduce((n, [t, k]) => n + V[t] * k, 0);
     const dif = valor(G.yo) - valor(G.yo === 'w' ? 'b' : 'w');
     $('#j-mat-yo').textContent = comidas(G.yo === 'w' ? 'b' : 'w') + (dif > 0 ? ` +${dif}` : '');

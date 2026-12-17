@@ -106,11 +106,17 @@ section[hidden]{display:none}
 .pieza{filter:drop-shadow(0 3px 2px #0005)}
 .pz.b{fill:url(#ebano);stroke:#120b07;stroke-width:3px}
 .coord{font:600 19px Figtree,sans-serif}
-.promo{position:absolute;inset:0;background:#000a;display:none;place-items:center}
-.promo.si{display:grid}
-.promo div{display:flex;gap:8px;background:var(--panel);padding:10px;border-radius:14px}
-.promo button{font:46px/1 "Noto Sans Symbols 2","Segoe UI Symbol";width:66px;height:66px;padding:0}
-.promo .pw{color:#fff;background:#6d5f52}.promo .pb{color:#1b120c;background:var(--claro)}
+.promo{position:absolute;inset:0;background:#0009;display:none;z-index:4}
+.promo.si{display:block}
+.promo .col{position:absolute;width:12.5%;display:flex;flex-direction:column;background:#f4ead8;border-radius:6px;box-shadow:0 10px 30px #000c,0 0 0 2px #d9a84e;overflow:hidden;animation:promo .16s ease-out}
+.promo .col button{width:100%;aspect-ratio:1;height:auto;min-height:0;padding:6%;border:0;border-radius:0;background:none;box-shadow:none;display:grid;place-items:center}
+.promo .col button:hover,.promo .col button:focus-visible{background:#e6cf9f}
+.promo .col button svg{transition:transform .12s}
+.promo .col button:hover svg{transform:scale(1.08)}
+.promo .col .cancelar{aspect-ratio:auto;height:auto;padding:8px 0;background:#2a1f17;color:#e9dcc6}
+.promo .col .cancelar:hover{background:#3a2a1e}
+@keyframes promo{from{opacity:0;transform:scale(.92)}}
+@media(prefers-reduced-motion:reduce){.promo .col{animation:none}}
 .estilos{display:flex;justify-content:center;gap:2px;margin-top:8px}
 .estilos button{min-height:40px;width:40px;padding:0;border:0;background:none;display:grid;place-items:center}
 .estilos button:hover{background:none}
@@ -307,8 +313,6 @@ input[type=range]{accent-color:var(--oro)}
 .sel{fill:#e9c46a;opacity:.5}.ult{fill:#f0d36a;opacity:.38}
 .pista{stroke:#e9c46a}
 .estilos i{border-color:#46352a}
-.promo div{background:#221912;border:1px solid #46352a}
-.promo button{background:#2a1f17}
 /* Portada */
 .hero{background:radial-gradient(90% 120% at 85% 10%,#4a3020 0%,#24170f 50%,#16100b 100%);border-bottom:1px solid #33251b}
 .hero h1{color:#fbf0dc;font-weight:400;font-size:clamp(40px,5.4vw,64px)}
