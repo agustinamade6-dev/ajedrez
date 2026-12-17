@@ -384,6 +384,39 @@ input[type=range]{accent-color:var(--oro)}
 }
 @media(min-width:1280px){.secciones{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(min-width:1440px){aside{font-size:16px}aside .sub{font-size:15px}.jugadas.tabla{font-size:16px}}
+/* Lecciones en la PC: panel con avance por pasos, índice del curso y lista ordenada */
+/* REGRESIÓN: la regla .sel del tablero (opacity .4) también apagaba la tarjeta elegida en las listas */
+.ap.sel{opacity:1}
+#le-pasos-pc,.le-curso{display:none}
+.le-cat-fila{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:center;width:100%;min-height:0;padding:9px 10px;margin:0 -10px;border:0;border-radius:10px;background:none;box-shadow:none;text-align:left;font:600 14.5px Figtree,sans-serif;color:var(--crema);cursor:pointer;box-sizing:content-box}
+.le-cat-fila:hover{background:#ffffff08}
+.le-cat-fila b{font-weight:600;font-size:13px;color:#a8927a;font-variant-numeric:tabular-nums}
+.le-cat-fila .barra{grid-column:1/-1;height:5px}
+.le-cat-fila.completa b{color:#7fd19b}
+.le-marca{display:none}
+@media(min-width:1024px){
+ #v-lecciones aside{display:flex;flex-direction:column;gap:14px}
+ #v-lecciones aside>.card{margin:0}
+ .le-texto-card{padding:22px 24px}
+ .le-texto-card #le-titulo{font-size:30px;line-height:1.12;margin:2px 0 10px}
+ .le-texto-card #le-paso{margin:0 0 6px;font-size:13px}
+ #le-pasos-pc{display:flex;gap:5px;margin:0 0 18px}
+ .le-pasos-pc i{flex:1;height:6px;border-radius:3px;background:#33251b}
+ .le-pasos-pc i.hecho{background:#a07a3e}
+ .le-pasos-pc i.ahora{background:#d9a84e;box-shadow:0 0 0 1px #d9a84e66,0 0 8px #d9a84e66}
+ .le-texto-card #le-texto{font-size:17.5px!important;line-height:1.65;color:#efe3cf;margin:0}
+ #le-pasos-card{display:grid!important;grid-template-columns:1fr 1.6fr;gap:10px;padding:12px}
+ #le-pasos-card button{min-height:46px;margin:0}
+ .le-curso{display:block;padding:16px 20px 12px}
+ .le-curso h3{margin:0 0 6px;font-size:18px}
+ /* lista de abajo */
+ #le-lista .grupo{display:flex;align-items:baseline;gap:12px}
+ #le-lista .ap{position:relative;padding-right:44px}
+ #le-lista .ap.hecha .le-marca{display:grid;place-items:center;position:absolute;top:14px;right:14px;width:22px;height:22px;border-radius:50%;background:#2f7a4a;color:#e9fff0}
+ #le-lista .ap.sel{background:#2a1f16;border-color:var(--oro);box-shadow:0 0 0 1px var(--oro),0 8px 24px #0006}
+ #le-lista .ap.sel .estado-lec{background:var(--oro);color:#1a120c}
+ #le-lista .grupo{scroll-margin-top:16px}
+}
 /* Libros en el celular: fichas compactas con tapa chica y atajos por nivel */
 @media(max-width:700px){
  #v-libros .cab{margin-bottom:10px}
@@ -953,6 +986,7 @@ nav a{order:var(--o)}
           <p class="kicker" id="le-cat"></p>
           <h2 id="le-titulo"></h2>
           <p class="sub" id="le-paso"></p>
+          <div class="le-pasos le-pasos-pc" id="le-pasos-pc" role="img"></div>
           <p id="le-texto" style="font-size:17px"></p>
           <div id="le-estado" class="estado" hidden></div>
           <div id="le-tarea" class="fila" style="margin-top:12px" hidden>
@@ -974,6 +1008,10 @@ nav a{order:var(--o)}
         <div class="card fila" id="le-pasos-card">
           <button type="button" id="le-prev">Paso anterior</button>
           <button type="button" id="le-next" class="pri">Siguiente paso</button>
+        </div>
+        <div class="card le-curso" id="le-curso-card">
+          <h3>Tu curso</h3>
+          <div id="le-curso"></div>
         </div>
       </aside>
     </div>

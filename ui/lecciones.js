@@ -91,13 +91,23 @@
 
   function lista() {
     const hechas = App.prog.lecciones;
-    $('#le-lista').innerHTML = App.CATEGORIAS.map(cat => {
+    const MARCA = '<span class="le-marca" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></span>';
+    const cats = App.CATEGORIAS.map((cat, i) => {
       const ls = LEC.filter(l => l.cat === cat);
-      const n = ls.filter(l => hechas[l.id]).length;
-      return `<h3 class="grupo">${App.esc(cat)} <span class="sub">${n} de ${ls.length}</span></h3><div class="lista">` +
+      return { cat, i, ls, n: ls.filter(l => hechas[l.id]).length };
+    });
+    // Índice del curso (panel de la PC): avance de cada parte, lleva a su grupo en la lista
+    const curso = $('#le-curso');
+    if (curso) {
+      curso.innerHTML = cats.map(c => `<button type="button" class="le-cat-fila ${c.n === c.ls.length ? 'completa' : ''}" data-g="${c.i}">
+        <span>${App.esc(c.cat)}</span><b>${c.n} de ${c.ls.length}</b><span class="barra"><i style="width:${Math.round(c.n / c.ls.length * 100)}%"></i></span></button>`).join('');
+      App.$$('#le-curso .le-cat-fila').forEach(b => b.onclick = () => $('#le-g-' + b.dataset.g).scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }));
+    }
+    $('#le-lista').innerHTML = cats.map(({ cat, i, ls, n }) => {
+      return `<h3 class="grupo" id="le-g-${i}">${App.esc(cat)} <span class="sub">${n} de ${ls.length}</span></h3><div class="lista">` +
         ls.map(l => `<button type="button" class="card ap ${E.lec && E.lec.id === l.id ? 'sel' : ''} ${hechas[l.id] ? 'hecha' : ''}" data-id="${l.id}">
           <strong>${App.esc(l.titulo)}</strong><span class="sub">${App.esc(l.nivel)} · ${l.pasos.length} paso${l.pasos.length > 1 ? 's' : ''}${l.pasos.some(p => p.tarea) ? ' · con ejercicio' : ''}</span>
-          <span class="estado-lec">${hechas[l.id] ? 'Completada' : 'Pendiente'}</span></button>`).join('') + '</div>';
+          <span class="estado-lec">${hechas[l.id] ? 'Completada' : E.lec && E.lec.id === l.id ? 'En curso' : 'Pendiente'}</span>${MARCA}</button>`).join('') + '</div>';
     }).join('');
     App.$$('#le-lista .ap').forEach(b => b.onclick = () => { abrir(b.dataset.id); window.scrollTo({ top: 0, behavior: 'smooth' }); });
   }

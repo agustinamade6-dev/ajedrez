@@ -20,6 +20,8 @@
     const ahora = m ? Number(m[1]) : 0, total = m ? Number(m[2]) : 0;
     pasos.innerHTML = Array.from({ length: total }, (_, k) => `<i class="${k + 1 < ahora ? 'hecho' : k + 1 === ahora ? 'ahora' : ''}"></i>`).join('');
     pasos.setAttribute('aria-label', m ? `Paso ${ahora} de ${total}` : '');
+    const pc = $('#le-pasos-pc');
+    if (pc) { pc.innerHTML = pasos.innerHTML; pc.setAttribute('aria-label', pasos.getAttribute('aria-label')); }
     for (const b of barra.querySelectorAll('button[data-hace^="le-"]')) b.disabled = !!$('#' + b.dataset.hace).disabled;
     const sig = $('#le-next').textContent;
     barra.querySelector('[data-hace="le-next"] span').textContent = /Terminar/.test(sig) ? 'Terminar' : 'Siguiente paso';
