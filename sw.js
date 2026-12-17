@@ -1,7 +1,7 @@
 // Generado por herramientas/armar-sin-internet.js: no editar a mano.
-const CACHE = 'ajedrez-0f91fc0c38f6';
+const CACHE = 'ajedrez-608a2c44d0b6';
 const FUENTES = 'ajedrez-fuentes';
-const ARCHIVOS = ["./","analisis.js","aperturas-mas.js","aperturas.js","bot.js","index.html","lecciones.js","motor.js","partidas.js","puzzles.json","ui/analizar.js","ui/aperturas-movil.js","ui/aperturas.js","ui/base.js","ui/biblioteca.js","ui/coordenadas.js","ui/espejo-movil.js","ui/jugar.js","ui/lecciones-movil.js","ui/lecciones.js","ui/linea.js","ui/motor-analisis.js","ui/nav-movil.js","ui/objetivo.js","ui/progreso.js","ui/puzzles-movil.js","ui/puzzles.js","ui/reloj.js","ui/secciones-movil.js","ui/sonido.js","ui/tablero.js","motor/LICENCIA-stockfish.txt","motor/stockfish-19-asm.js","motor/stockfish-19-lite-single.js","motor/stockfish-19-lite-single.wasm","iconos/icono-192.png","iconos/icono-512.png","iconos/icono-apple-180.png","iconos/icono-maskable-512.png","manifest.webmanifest"];
+const ARCHIVOS = ["./","analisis.js","aperturas-mas.js","aperturas.js","bot.js","index.html","lecciones.js","motor.js","partidas.js","puzzles.json","ui/analizar.js","ui/aperturas-movil.js","ui/aperturas.js","ui/base.js","ui/biblioteca.js","ui/coordenadas.js","ui/espejo-movil.js","ui/jugar.js","ui/lecciones-movil.js","ui/lecciones.js","ui/libro-seccion.js","ui/linea.js","ui/motor-analisis.js","ui/nav-movil.js","ui/objetivo.js","ui/progreso.js","ui/puzzles-movil.js","ui/puzzles.js","ui/reloj.js","ui/secciones-movil.js","ui/sonido.js","ui/tablero.js","motor/LICENCIA-stockfish.txt","motor/stockfish-19-asm.js","motor/stockfish-19-lite-single.js","motor/stockfish-19-lite-single.wasm","iconos/icono-192.png","iconos/icono-512.png","iconos/icono-apple-180.png","iconos/icono-maskable-512.png","manifest.webmanifest"];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ARCHIVOS)).then(() => self.skipWaiting()));

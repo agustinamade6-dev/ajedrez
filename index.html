@@ -183,6 +183,7 @@ input[type=range]{width:100%;accent-color:var(--acc);height:44px}
 .tapa .pieza-tapa{position:absolute;top:-6px;right:-8px;font:96px/1 "Noto Sans Symbols 2","Segoe UI Symbol";opacity:.18}
 .t0{background:linear-gradient(160deg,#0f817d,#07514f)}.t1{background:linear-gradient(160deg,#9c3233,#661c1d)}.t2{background:linear-gradient(160deg,#33497a,#1f2d4e)}.t3{background:linear-gradient(160deg,#6a4529,#3e2716)}
 .libro .txt{padding:16px 18px}
+.li-ir{margin-top:10px;min-height:38px;padding:0 14px;border-radius:999px;font-size:13.5px}
 /* --- Pie --- */
 footer{background:var(--nogal);color:#cdb89d;font-size:14px}
 footer .in{max-width:1280px;margin:auto;padding:22px max(16px,3vw);display:flex;flex-wrap:wrap;gap:8px 26px;justify-content:space-between}
@@ -383,6 +384,23 @@ input[type=range]{accent-color:var(--oro)}
 }
 @media(min-width:1280px){.secciones{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(min-width:1440px){aside{font-size:16px}aside .sub{font-size:15px}.jugadas.tabla{font-size:16px}}
+/* Libros en el celular: fichas compactas con tapa chica y atajos por nivel */
+@media(max-width:700px){
+ #v-libros .cab{margin-bottom:10px}
+ #v-libros .cab p{display:none}
+ #v-libros .grupo{scroll-margin-top:64px;margin:18px 0 10px;font-size:20px}
+ #v-libros .grupo:first-child{margin-top:4px}
+ #v-libros .libros{gap:10px;grid-template-columns:minmax(0,1fr)}
+ #v-libros .libro{grid-template-columns:92px minmax(0,1fr);border-radius:14px}
+ #v-libros .tapa{min-height:138px;padding:10px 9px;gap:3px}
+ #v-libros .tapa h4{font-size:13px}
+ #v-libros .tapa span{font-size:11px;line-height:1.25}
+ #v-libros .tapa .pieza-tapa{font-size:64px;top:-2px;right:-6px}
+ #v-libros .libro .txt{padding:12px 13px;display:flex;flex-direction:column;align-items:flex-start}
+ #v-libros .libro .txt p{font-size:14px;line-height:1.4;margin:0 0 6px}
+ #v-libros .libro .txt p.sub{font-size:12.5px;margin:0}
+ #v-libros .li-ir{margin-top:10px;min-height:36px;font-size:13px}
+}
 /* Mi progreso en el celular: atajos arriba, tarjetas más compactas */
 .pr-saltos{display:none}
 @media(max-width:700px){
@@ -1009,6 +1027,11 @@ nav a{order:var(--o)}
   <!-- ================= LIBROS ================= -->
   <section id="v-libros" hidden>
     <div class="cab"><span class="medalla" aria-hidden="true">♗</span><div><h1>Libros recomendados</h1><p>Clásicos para seguir aprendiendo, ordenados por nivel. Cada uno indica qué parte de esta app trabaja lo mismo.</p></div></div>
+    <nav class="pr-saltos" id="li-saltos" aria-label="Ir a un nivel">
+      <button type="button" data-salta="#li-n-inicial">Inicial</button>
+      <button type="button" data-salta="#li-n-intermedio">Intermedio</button>
+      <button type="button" data-salta="#li-n-avanzado">Avanzado</button>
+    </nav>
     <div id="li-lista"></div>
   </section>
 
@@ -1078,6 +1101,7 @@ nav a{order:var(--o)}
 <script src="ui/puzzles-movil.js"></script>
 <script src="ui/lecciones-movil.js"></script>
 <script src="ui/aperturas-movil.js"></script>
+<script src="ui/libro-seccion.js"></script>
 <script src="ui/espejo-movil.js"></script>
 <script src="ui/secciones-movil.js"></script>
 <script>App.iniciar();

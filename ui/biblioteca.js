@@ -60,10 +60,13 @@
   App.seccion('libros', {
     iniciar() {
       const niveles = ['Inicial', 'Intermedio', 'Avanzado'];
-      $('#li-lista').innerHTML = niveles.map(n => `<h3 class="grupo">Nivel ${n.toLowerCase()}</h3><div class="libros">` +
+      const NOMBRE = { lecciones: 'Ir a Lecciones', partidas: 'Ir a Partidas famosas', puzzles: 'Ir a Puzzles', aperturas: 'Ir a Aperturas' };
+      const ir = l => { const s = App.seccionDeLibro(l.enApp); return s ? `<button type="button" class="li-ir" data-sec="${s}">${NOMBRE[s]}</button>` : ''; };
+      $('#li-lista').innerHTML = niveles.map(n => `<h3 class="grupo" id="li-n-${n.toLowerCase()}">Nivel ${n.toLowerCase()}</h3><div class="libros">` +
         LIB.filter(l => l.nivel === n).map((l, k) => `<article class="libro">
           <div class="tapa t${(niveles.indexOf(n) * 3 + k) % 4}"><span class="pieza-tapa" aria-hidden="true">${'♞♝♜♛'[k % 4]}</span><h4>${App.esc(l.titulo)}</h4><span>${App.esc(l.autor)}</span></div>
-          <div class="txt"><p>${App.esc(l.tema)}</p><p class="sub"><b>En esta app:</b> ${App.esc(l.enApp)}</p></div></article>`).join('') + '</div>').join('');
+          <div class="txt"><p>${App.esc(l.tema)}</p><p class="sub"><b>En esta app:</b> ${App.esc(l.enApp)}</p>${ir(l)}</div></article>`).join('') + '</div>').join('');
+      App.$$('#li-lista .li-ir').forEach(b => b.onclick = () => App.ir(b.dataset.sec));
     },
   });
 })();

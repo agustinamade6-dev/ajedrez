@@ -24,3 +24,6 @@
 
 // Mi progreso: atajos a cada parte
 App.barraEspejo('#pr-saltos');
+
+// Libros: atajos por nivel
+App.barraEspejo('#li-saltos');
