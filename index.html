@@ -417,6 +417,48 @@ input[type=range]{accent-color:var(--oro)}
  #le-lista .ap.sel .estado-lec{background:var(--oro);color:#1a120c}
  #le-lista .grupo{scroll-margin-top:16px}
 }
+/* Puzzles en la PC: marcador arriba, turno grande, botones con íconos y ajustes al final */
+@media(min-width:1024px){
+ #v-puzzles aside{display:flex;flex-direction:column;gap:12px}
+ #v-puzzles aside>.card{margin:0}
+ #pz-cifras{order:1;padding:16px 18px}
+ #pz-estado-card{order:2}
+ #pz-botones{order:3}
+ #pz-modocard{order:4}
+ #pz-temacard{order:5}
+ #pz-fuente{order:6;margin:2px 4px 0;font-size:12.5px}
+ #pz-cifras .cifras{grid-template-columns:1.5fr 1fr 1fr;align-items:end;text-align:left;gap:0}
+ #pz-cifras .cifras>div{padding:0 14px;border-left:1px solid #33251b}
+ #pz-cifras .cifras>div:first-child{padding-left:0;border-left:0}
+ #pz-cifras .cifras b{font-size:28px;line-height:1}
+ #pz-cifras .cifras span{display:block;margin-top:6px;font-size:12.5px;white-space:nowrap}
+ #pz-cifras .cifras>div:first-child b{font-size:46px;line-height:1;color:#f2c97a}
+ #pz-cifras.sube .cifras>div:first-child b{animation:pz-sube 1.2s ease-out}
+ #pz-cifras.baja .cifras>div:first-child b{animation:pz-baja 1.2s ease-out}
+ @keyframes pz-sube{0%,40%{color:#7fd19b;text-shadow:0 0 18px #7fd19b66}}
+ @keyframes pz-baja{0%,40%{color:#ef8a7a;text-shadow:0 0 18px #ef8a7a66}}
+ #pz-estado-card{position:relative;padding:18px 20px 18px 64px;min-height:76px;display:flex;align-items:center}
+ #pz-estado-card::before{content:'';position:absolute;left:20px;top:50%;width:28px;height:28px;margin-top:-14px;border-radius:50%;background:#3a2a1e;box-shadow:inset 0 0 0 1px #5a4330}
+ #pz-estado-card[data-turno=w]::before{background:radial-gradient(circle at 35% 30%,#fffaf0,#d9cdb8);box-shadow:0 0 0 2px #1a120c,0 0 0 3px #d9a84e88}
+ #pz-estado-card[data-turno=b]::before{background:radial-gradient(circle at 35% 30%,#4a4038,#0c0806);box-shadow:0 0 0 2px #1a120c,0 0 0 3px #d9a84e88}
+ #pz-estado{margin:0;padding:0;background:none;border:0;font:600 18px/1.4 Figtree,sans-serif;color:#f3e6cf}
+ #pz-estado.ok{color:#8fe0a8}
+ #pz-estado.mal{color:#f19a8a}
+ #pz-estado-card:has(.ok){box-shadow:inset 3px 0 0 #3fa866}
+ #pz-estado-card:has(.mal){box-shadow:inset 3px 0 0 #d0573f}
+ #pz-botones{display:grid!important;grid-template-columns:1fr 1fr;gap:10px;padding:12px}
+ #pz-botones button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;margin:0}
+ #pz-botones #pz-otra{grid-column:1/-1;min-height:54px;font-size:16.5px}
+ #pz-botones button:disabled{opacity:.45}
+ /* REGRESIÓN: el display:grid de arriba mostraba los botones normales en contrarreloj, que los oculta con hidden */
+ #pz-botones[hidden]{display:none!important}
+ #v-puzzles aside:has(#pz-rush:not([hidden])) #pz-cifras{display:none}
+ #v-puzzles aside:has(#pz-rush:not([hidden])) #pz-modocard{order:1}
+ #pz-rush .rush b{font-size:30px}
+ #pz-modocard,#pz-temacard{padding:14px 18px}
+ #pz-modocard h3,#pz-temacard h3{font-size:15px;margin-bottom:8px;color:#d8c6aa}
+ #pz-info{margin:8px 0 0!important}
+}
 /* Libros en el celular: fichas compactas con tapa chica y atajos por nivel */
 @media(max-width:700px){
  #v-libros .cab{margin-bottom:10px}
@@ -934,7 +976,7 @@ nav a{order:var(--o)}
         <button type="button" data-hace="pz-r-empezar" class="destaca ancho"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5l11 7-11 7z"/></svg><span>Empezar</span></button>
       </div>
       <aside>
-        <div class="card"><div id="pz-estado" class="estado">Cargando puzzles…</div></div>
+        <div class="card" id="pz-estado-card"><div id="pz-estado" class="estado">Cargando puzzles…</div></div>
         <div class="card" id="pz-modocard">
           <label for="pz-modo"><h3>Modo</h3></label>
           <select id="pz-modo" style="width:100%"><option value="normal">Normal: tu nivel sube y baja</option><option value="errores">Mis errores: repasa los que fallaste</option><option value="t3">Contrarreloj: 3 minutos</option><option value="t5">Contrarreloj: 5 minutos</option><option value="sup">Supervivencia: 3 errores y fuera</option></select>
@@ -946,9 +988,9 @@ nav a{order:var(--o)}
           </div>
         </div>
         <div class="card fila" id="pz-botones">
-          <button type="button" id="pz-pista">Pista</button>
-          <button type="button" id="pz-sol">Ver solución</button>
-          <button type="button" id="pz-otra" class="pri">Siguiente</button>
+          <button type="button" id="pz-pista"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.4 1 1.1 1 1.8V16h5v-.3c0-.7.4-1.4 1-1.8A6 6 0 0 0 12 3z"/></svg>Pista</button>
+          <button type="button" id="pz-sol"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Ver solución</button>
+          <button type="button" id="pz-otra" class="pri">Siguiente puzzle<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
         </div>
         <div class="card" id="pz-cifras"><div class="cifras">
           <div><b id="pz-rating">1200</b><span>Tu nivel</span></div>

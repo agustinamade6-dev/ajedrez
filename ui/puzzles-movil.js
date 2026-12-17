@@ -5,6 +5,8 @@
   const cifras = $('#pz-m-cifras'), turno = $('#pz-m-estado'), rey = $('#pz-m-rey'), barra = $('#pz-m-barra');
   if (!cifras || !turno || !barra) return;
   let nivelAntes = null;
+  // REGRESIÓN: al cargar, el nivel pasa del valor por defecto al guardado y destellaba como si hubieras fallado
+  const cargado = Date.now() + 2500;
 
   function pintar() {
     const rush = !$('#pz-rush').hidden;
@@ -13,7 +15,7 @@
       : [[$('#pz-rating').textContent, 'Tu nivel'], [$('#pz-racha').textContent, 'Racha'], [$('#pz-hoy').textContent, 'Hoy']];
     // El nivel se pinta verde o rojo un momento cuando cambia
     const nivel = Number($('#pz-rating').textContent);
-    const tono = !rush && nivelAntes !== null && nivel !== nivelAntes ? (nivel > nivelAntes ? 'sube' : 'baja') : '';
+    const tono = !rush && nivelAntes !== null && nivel !== nivelAntes && Date.now() > cargado ? (nivel > nivelAntes ? 'sube' : 'baja') : '';
     if (!rush) nivelAntes = nivel;
     cifras.innerHTML = celdas.map(([v, t], k) => `<div class="${k === 0 ? tono : ''}"><b>${App.esc(v)}</b><span>${t}</span></div>`).join('');
 
@@ -22,6 +24,11 @@
     turno.querySelector('span').textContent = e.textContent;
     const t = e.textContent;
     rey.className = /blancas/.test(t) ? 'w' : /negras/.test(t) ? 'b' : 'no';
+    // En la PC: la ficha del turno junto al estado y el destello del nivel cuando cambia
+    const tarjeta = $('#pz-estado-card');
+    if (tarjeta) tarjeta.dataset.turno = rey.className;
+    const marcador = $('#pz-cifras');
+    if (marcador && tono) { marcador.classList.remove('sube', 'baja'); void marcador.offsetWidth; marcador.classList.add(tono); }
 
     barra.classList.toggle('rush', rush);
     for (const b of barra.querySelectorAll('button[data-hace]')) {
