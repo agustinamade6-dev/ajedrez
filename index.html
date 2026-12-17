@@ -588,7 +588,7 @@ input[type=range]{accent-color:var(--oro)}
 nav a{order:var(--o)}
 .n-hoja{display:contents}
 .n-mas{display:none}
-.n-hoja-cab,.n-sub{display:none}
+.n-hoja-cab,.n-sub,.n-pieza{display:none}
 .solo-tactil{display:none}
 @media(pointer:coarse){.solo-raton{display:none}.solo-tactil{display:inline}}
 @media(max-width:700px){
@@ -629,6 +629,25 @@ nav a{order:var(--o)}
 }
 @keyframes hoja{from{opacity:0;transform:translateY(10px)}}
 @media(prefers-reduced-motion:reduce){nav.abierta .n-hoja{animation:none}}
+/* Barra de abajo del celular: piezas de verdad, la sección actual se ilumina en dorado */
+@media(max-width:700px){
+ nav{padding:0 4px calc(4px + env(safe-area-inset-bottom));background:linear-gradient(180deg,#1b130d,#120c08);border-top:1px solid #3a2a1e;box-shadow:0 -12px 30px #0009}
+ nav>a,.n-mas{position:relative;min-height:62px;padding:8px 2px 4px;gap:4px;border-radius:0;background:none!important;box-shadow:none!important;opacity:1;color:#9c8670;font:600 11px Figtree,sans-serif;letter-spacing:.01em;transition:color .15s}
+ nav>a i{font-size:0;width:30px;height:30px}
+ nav>a .n-pieza{display:block;width:30px;height:30px;filter:grayscale(1) brightness(.72) contrast(1.05);opacity:.75;transition:transform .2s cubic-bezier(.2,.8,.2,1),filter .2s,opacity .2s}
+ .n-mas i{height:30px;color:#9c8670}
+ nav>a::before,.n-mas::before{content:'';position:absolute;top:0;left:50%;width:0;height:3px;border-radius:0 0 3px 3px;background:var(--oro);transform:translateX(-50%);transition:width .2s cubic-bezier(.2,.8,.2,1)}
+ nav>a[aria-current=page],.n-mas.actual,.n-mas[aria-expanded=true]{color:#f2c97a}
+ nav>a[aria-current=page]::before,.n-mas.actual::before,.n-mas[aria-expanded=true]::before{width:28px}
+ nav>a[aria-current=page] .n-pieza{filter:drop-shadow(0 3px 6px #d9a84e55);opacity:1;transform:translateY(-1px) scale(1.08)}
+ nav>a[aria-current=page] i::after{content:'';position:absolute;left:50%;top:30px;width:34px;height:10px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(closest-side,#d9a84e40,transparent)}
+ .n-mas.actual i,.n-mas[aria-expanded=true] i{color:var(--oro)}
+ nav>a:active .n-pieza,.n-mas:active i{transform:scale(.9)}
+ nav>a:focus-visible,.n-mas:focus-visible{outline:2px solid var(--oro);outline-offset:-4px;border-radius:12px}
+ .n-hoja{padding-bottom:calc(86px + env(safe-area-inset-bottom))}
+}
+@media(max-width:700px) and (prefers-reduced-motion:reduce){nav>a .n-pieza,nav>a::before,.n-mas::before{transition:none}}
+
 @media(max-width:860px){#v-coordenadas aside{order:-1}}
 #v-jugar .vista>div:first-child{display:flex;flex-direction:column}#j-tab{display:contents}#j-tab .estilos{order:9}
 [hidden]{display:none!important}
@@ -659,10 +678,10 @@ nav a{order:var(--o)}
 <header><div class="in">
   <a class="marca" href="#inicio"><span aria-hidden="true">♞</span><span>Mi escuela de ajedrez</span></a>
   <nav aria-label="Secciones" id="nav">
-    <a href="#inicio" id="n-inicio" style="--o:1"><i aria-hidden="true">♔</i>Inicio</a>
-    <a href="#jugar" id="n-jugar" style="--o:2"><i aria-hidden="true">♚</i>Jugar</a>
-    <a href="#puzzles" id="n-puzzles" style="--o:4"><i aria-hidden="true">♞</i>Puzzles</a>
-    <a href="#lecciones" id="n-lecciones" style="--o:6"><i aria-hidden="true">♝</i>Lecciones</a>
+    <a href="#inicio" id="n-inicio" style="--o:1"><i aria-hidden="true">♔<svg class="n-pieza" viewBox="0 0 45 45"><use href="#pz-wK"/></svg></i>Inicio</a>
+    <a href="#jugar" id="n-jugar" style="--o:2"><i aria-hidden="true">♚<svg class="n-pieza" viewBox="0 0 45 45"><use href="#pz-wQ"/></svg></i>Jugar</a>
+    <a href="#puzzles" id="n-puzzles" style="--o:4"><i aria-hidden="true">♞<svg class="n-pieza" viewBox="0 0 45 45"><use href="#pz-wN"/></svg></i>Puzzles</a>
+    <a href="#lecciones" id="n-lecciones" style="--o:6"><i aria-hidden="true">♝<svg class="n-pieza" viewBox="0 0 45 45"><use href="#pz-wB"/></svg></i>Lecciones</a>
     <button type="button" id="n-mas" class="n-mas" aria-expanded="false" aria-controls="n-hoja"><i aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><circle cx="5" cy="12" r="2.2" fill="currentColor"/><circle cx="12" cy="12" r="2.2" fill="currentColor"/><circle cx="19" cy="12" r="2.2" fill="currentColor"/></svg></i>Más</button>
     <div class="n-hoja" id="n-hoja" role="dialog" aria-label="Más secciones">
       <div class="n-hoja-cab"><span class="n-asa" aria-hidden="true"></span><strong>Más secciones</strong>
