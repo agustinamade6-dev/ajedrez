@@ -379,6 +379,29 @@ input[type=range]{accent-color:var(--oro)}
 }
 @media(min-width:1280px){.secciones{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(min-width:1440px){aside{font-size:16px}aside .sub{font-size:15px}.jugadas.tabla{font-size:16px}}
+/* Pantalla de juego del celular: jugadas arriba, reloj a la vista, botones debajo del tablero */
+.tira,.barra-juego{display:none}
+@media(max-width:700px){
+ #v-jugar .cab{display:none}
+ #v-jugar .vista{padding-top:8px}
+ .tira{display:flex;gap:4px;list-style:none;margin:0 -16px 6px;padding:6px 16px;overflow-x:auto;scrollbar-width:none;white-space:nowrap;min-height:38px;align-items:center;background:#1b130e;border-block:1px solid #2e2118;scroll-behavior:smooth;mask-image:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 14px),transparent)}
+ .tira::-webkit-scrollbar{display:none}
+ .tira li{flex:none;font:600 14px Figtree,sans-serif;color:#d8c6aa;padding:4px 8px;border-radius:7px}
+ .tira li.n{color:#7f6a55;padding-inline:2px 0;font-weight:500}
+ .tira li.act{background:#d9a84e;color:#1a120c}
+ .tira li.vacio{color:#7f6a55;font-weight:500}
+ #v-jugar .jugador{min-height:52px;padding:4px 2px}
+ #v-jugar .jugador .quien strong{font-size:15px}
+ #v-jugar .reloj{min-width:7.2em}
+ #v-jugar .reloj b{font-size:26px}
+ .barra-juego{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;order:8;margin:8px -6px 0;padding:6px;border-radius:16px;background:#1f1711;border:1px solid #33251b}
+ .barra-juego button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:56px;padding:4px 2px;border:0;border-radius:11px;background:none;color:#e9dcc6;font:600 11.5px Figtree,sans-serif;box-shadow:none}
+ .barra-juego button:active{background:#33251b}
+ .barra-juego button:disabled{opacity:.35}
+ .barra-juego button.destaca{background:linear-gradient(180deg,#e2b45e,#c99437);color:#1a120c}
+ #v-jugar .estilos{margin-top:12px}
+ #v-jugar aside .acciones{display:none}
+}
 /* Celular: barra de secciones abajo, tablero de borde a borde */
 nav a{order:var(--o)}
 .n-hoja{display:contents}
@@ -389,7 +412,7 @@ nav a{order:var(--o)}
  header{position:static}
  header .in{padding:6px 14px;flex-wrap:nowrap}
  .marca{font-size:19px}
- nav{position:fixed;left:0;right:0;bottom:0;z-index:30;order:0;margin:0;overflow:visible;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;padding:5px 6px calc(5px + env(safe-area-inset-bottom));background:#150f0bf2;border-top:1px solid #3a2a1e;box-shadow:0 -10px 30px #0007;-webkit-mask-image:none;mask-image:none}
+ nav{position:fixed;left:0;right:0;bottom:0;z-index:30;order:0;margin:0;overflow:visible;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;padding:5px 6px calc(5px + env(safe-area-inset-bottom));background:#150f0b;border-top:1px solid #3a2a1e;box-shadow:0 -10px 30px #0007;-webkit-mask-image:none;mask-image:none}
  nav a,.n-mas{flex-direction:column;justify-content:center;gap:3px;min-height:56px;padding:4px 2px;font:600 11.5px Figtree,sans-serif;border-radius:12px;opacity:.75;color:var(--crema);background:none;border:0;box-shadow:none;display:flex;align-items:center;text-align:center;line-height:1.1}
  nav a i,.n-mas i{font-size:23px;font-style:normal;line-height:1;width:auto;height:24px;display:grid;place-items:center}
  nav>a[aria-current=page],.n-mas.actual,.n-mas[aria-expanded=true]{opacity:1;background:#33251b;color:#fbefd8;box-shadow:inset 0 0 0 1px #5a4330}
@@ -504,9 +527,17 @@ nav a{order:var(--o)}
     <div class="cab"><span class="medalla" aria-hidden="true">♚</span><div><h1>Jugar contra el bot</h1><p>Diez niveles, desde uno que regala piezas hasta uno que piensa varios segundos cada jugada.</p></div></div>
     <div class="vista">
       <div>
+        <ol class="tira" id="j-tira" aria-label="Jugadas de la partida"></ol>
         <div class="jugador" id="j-fila-bot"><span class="avatar" aria-hidden="true"><svg viewBox="0 0 45 45"><use id="j-av-bot" href="#pz-bK"/></svg></span><div class="quien"><strong id="j-nom-bot"></strong><span class="mat" id="j-mat-bot" aria-label="Piezas que capturó el bot"></span></div><div class="reloj" id="j-r-bot" aria-label="Reloj del bot" hidden><i class="aguja" aria-hidden="true"></i><b></b><span class="resto" aria-hidden="true"><i></i></span></div></div>
         <div id="j-tab"></div>
         <div class="jugador" id="j-fila-yo"><span class="avatar" aria-hidden="true"><svg viewBox="0 0 45 45"><use id="j-av-yo" href="#pz-bK"/></svg></span><div class="quien"><strong id="j-nom-yo"></strong><span class="mat" id="j-mat-yo" aria-label="Piezas que capturaste"></span></div><div class="reloj" id="j-r-yo" aria-label="Tu reloj" hidden><i class="aguja" aria-hidden="true"></i><b></b><span class="resto" aria-hidden="true"><i></i></span></div></div>
+        <div class="barra-juego" id="j-barra" role="toolbar" aria-label="Acciones de la partida">
+          <button type="button" data-hace="ajustes"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg><span>Ajustes</span></button>
+          <button type="button" data-hace="j-deshacer"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg><span>Deshacer</span></button>
+          <button type="button" data-hace="j-pista"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.4 1 1.1 1 1.8V16h5v-.3c0-.7.4-1.4 1-1.8A6 6 0 0 0 12 3z"/></svg><span>Pista</span></button>
+          <button type="button" data-hace="j-girar"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v16M7 20l-3-3M7 20l3-3M17 20V4M17 4l-3 3M17 4l3 3"/></svg><span>Girar</span></button>
+          <button type="button" data-hace="j-rendir" id="j-b-fin"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg><span>Rendirse</span></button>
+        </div>
       </div>
       <aside class="panel-juego">
         <div class="card"><div id="j-estado" class="estado">Tu turno.</div><p class="practica" id="j-practica" hidden></p>

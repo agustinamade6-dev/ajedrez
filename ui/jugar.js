@@ -14,7 +14,7 @@
     if (!m) return 'Sin reloj: piensa todo lo que quieras.';
     return `${m} minuto${m === 1 ? '' : 's'} para cada uno${i ? ` y ${i} segundo${i === 1 ? '' : 's'} más por jugada` : ''}. El bot también juega más rápido.`;
   }
-  const G = { s: null, hist: [], yo: 'w', nivel: 3, fin: null, pensando: false, color: 'w', fenInicial: null, tiempo: '0', pre: null };
+  const G = { s: null, hist: [], yo: 'w', nivel: 3, fin: null, pensando: false, color: 'w', fenInicial: null, tiempo: '10+0', pre: null };
   let tab, reloj, peticion = 0;
 
   // ---- Motor del bot en un Worker (o en la página si el navegador no deja) ----
@@ -69,6 +69,12 @@
         `<span class="${k === G.hist.length - 1 ? 'act' : ''}">${App.esc(h.san)}</span>`).join('') : '<span class="sub">Todavía no hay jugadas.</span>';
     resumenAjustes();
     const caja = $('#j-jugadas'); caja.scrollTop = caja.scrollHeight;
+    // Tira de jugadas del celular (encima del tablero)
+    const tira = $('#j-tira');
+    tira.innerHTML = G.hist.length ? (off ? '<li class="n">1.</li><li class="vacio">…</li>' : '') +
+      G.hist.map((h, k) => ((k + off) % 2 === 0 ? `<li class="n">${(k + off) / 2 + 1}.</li>` : '') +
+        `<li class="${k === G.hist.length - 1 ? 'act' : ''}">${App.esc(h.san)}</li>`).join('') : '<li class="vacio">Mueve una pieza para empezar</li>';
+    tira.scrollLeft = tira.scrollWidth;
     // Material
     const V = { p: 1, n: 3, b: 3, r: 5, q: 9 }, ini = { p: 8, n: 2, b: 2, r: 2, q: 1 };
     const cuenta = c => { const o = {}; for (const p of G.s.b) if (p && M.color(p) === c && p.toLowerCase() !== 'k') o[p.toLowerCase()] = (o[p.toLowerCase()] || 0) + 1; return o; };
@@ -85,6 +91,13 @@
     $('#j-deshacer').disabled = G.pensando || G.hist.length === 0;
     $('#j-pista').disabled = $('#j-rendir').disabled = !!G.fin || G.pensando;
     $('#j-revisar').hidden = !G.fin || !G.hist.length;
+    // Botones de la barra del celular: copian el estado de los del panel
+    for (const b of App.$$('#j-barra [data-hace^="j-"]')) b.disabled = $('#' + b.dataset.hace).disabled;
+    const fin = $('#j-b-fin');
+    fin.dataset.hace = G.fin ? 'j-nueva' : 'j-rendir';
+    fin.disabled = G.fin ? false : $('#j-rendir').disabled || !G.hist.length;
+    fin.classList.toggle('destaca', !!G.fin);
+    fin.querySelector('span').textContent = G.fin ? 'Nueva' : 'Rendirse';
     pintarRecord();
   }
 
@@ -190,8 +203,9 @@
         },
         alCaer(c) { if (!G.fin) { peticion++; G.pensando = false; terminar(c === G.yo ? 'perdida:tiempo' : 'ganada:tiempo'); } },
       });
-      G.tiempo = App.ls.get('ajedrez-tiempo', '0');
-      if (!TIEMPOS[G.tiempo]) G.tiempo = '0';
+      // Si nunca eligió ritmo, arranca con reloj de 10 minutos para que el reloj se vea
+      G.tiempo = App.ls.get('ajedrez-tiempo', '10+0');
+      if (!TIEMPOS[G.tiempo]) G.tiempo = '10+0';
       $('#j-tiempos').innerHTML = RITMOS.map(([nombre, l]) => `<div class="ritmo"><span>${nombre}</span><div>` +
         l.map(k => `<button type="button" data-t="${k}" aria-pressed="false">${k === '0' ? 'Sin reloj' : textoRitmo(k).replace(' min', '<small>min</small>')}</button>`).join('') + '</div></div>').join('');
       const marcarRitmo = () => {
@@ -209,6 +223,12 @@
       };
       $('#j-tiempos').querySelector('[data-t="0"]').parentElement.style.gridTemplateColumns = '1fr';
       marcarRitmo();
+      $('#j-barra').onclick = e => {
+        const b = e.target.closest('button[data-hace]');
+        if (!b || b.disabled) return;
+        if (b.dataset.hace === 'ajustes') { const d = $('#j-ajustes'); d.open = true; d.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
+        $('#' + b.dataset.hace).click();
+      };
       $('#j-revisar').onclick = () => App.abrirAnalisis({ fen: G.fenInicial || M.INICIAL, jugadas: G.hist.map(h => M.aUci(h.m)), yo: G.yo,
         titulo: `Tu partida contra el bot (nivel ${G.nivel})`, revisar: true });
       G.nivel = App.ls.get('ajedrez-nivel', 3);
@@ -263,6 +283,11 @@
         for (const u of g.ucis) { const m = M.deUci(G.s, u); if (!m) break; G.hist.push({ s: G.s, m, san: M.san(G.s, m) }); G.s = M.mover(G.s, m); }
         G.fin = g.fin || null;
         $('#j-ajustes').open = !G.hist.length || !!G.fin;
+      }
+      // REGRESIÓN: al abrir la app sin partida empezada el reloj quedaba apagado hasta tocar "Nueva partida"
+      if (!reloj.activo && !G.fin && !G.fenInicial && !G.hist.length) {
+        const [min, inc] = TIEMPOS[G.tiempo] || [0, 0];
+        reloj.configurar(min, inc);
       }
     },
     mostrar() {
