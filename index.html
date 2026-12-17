@@ -383,6 +383,27 @@ input[type=range]{accent-color:var(--oro)}
 }
 @media(min-width:1280px){.secciones{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(min-width:1440px){aside{font-size:16px}aside .sub{font-size:15px}.jugadas.tabla{font-size:16px}}
+/* Lecciones en el celular: título y avance arriba del tablero, botones de paso debajo */
+.le-cab-m,.le-barra{display:none}
+@media(max-width:700px){
+ #v-lecciones .cab{display:none}
+ #v-lecciones .vista{padding-top:10px;gap:0}
+ .le-cab-m{display:block;margin-bottom:4px}
+ .le-cab-m .kicker{margin:0 0 2px;font-size:12.5px}
+ .le-cab-m h2{margin:0 0 8px;font:400 22px/1.15 'DM Serif Display',Georgia,serif;color:#fbefd8}
+ .le-pasos{display:flex;gap:4px}
+ .le-pasos i{flex:1;height:5px;border-radius:3px;background:#33251b}
+ .le-pasos i.hecho{background:#a07a3e}
+ .le-pasos i.ahora{background:#d9a84e;box-shadow:0 0 0 1px #d9a84e66,0 0 8px #d9a84e66}
+ #le-m-barra{display:grid;grid-template-columns:1fr 1fr 2fr;order:0;margin:10px -6px 0}
+ #le-m-barra .ancho{flex-direction:row;gap:6px;font-size:15px}
+ #v-lecciones aside{margin-top:12px}
+ .le-texto-card #le-cat,.le-texto-card #le-titulo,.le-texto-card #le-paso{display:none}
+ .le-texto-card #le-texto{margin-top:0;font-size:17px!important;line-height:1.6;color:#efe3cf}
+ #le-pasos-card{display:none!important}
+ #v-lecciones .estilos{display:none}
+ #le-lista{scroll-margin-top:12px}
+}
 /* Puzzles en el celular: marcador y turno arriba del tablero, botones debajo */
 .pz-arriba,.pz-barra{display:none}
 @media(max-width:700px){
@@ -714,9 +735,19 @@ nav a{order:var(--o)}
   <section id="v-lecciones" hidden>
     <div class="cab"><span class="medalla" aria-hidden="true">♝</span><div><h1>Lecciones</h1><p>Un curso completo en cinco partes: fundamentos, táctica, mates, finales y estrategia.</p></div></div>
     <div class="vista">
+      <div class="le-cab-m" id="le-m-cab">
+        <p class="kicker" id="le-m-cat"></p>
+        <h2 id="le-m-titulo"></h2>
+        <div class="le-pasos" id="le-m-pasos" role="img"></div>
+      </div>
       <div id="le-tab"></div>
+      <div class="barra-juego le-barra" id="le-m-barra" role="toolbar" aria-label="Pasos de la lección">
+        <button type="button" data-hace="le-prev"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg><span>Anterior</span></button>
+        <button type="button" data-hace="lista"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1" fill="currentColor"/><circle cx="4" cy="12" r="1" fill="currentColor"/><circle cx="4" cy="18" r="1" fill="currentColor"/></svg><span>Lecciones</span></button>
+        <button type="button" data-hace="le-next" class="destaca ancho"><span>Siguiente paso</span><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
+      </div>
       <aside>
-        <div class="card">
+        <div class="card le-texto-card">
           <p class="kicker" id="le-cat"></p>
           <h2 id="le-titulo"></h2>
           <p class="sub" id="le-paso"></p>
@@ -738,7 +769,7 @@ nav a{order:var(--o)}
             <div class="jugadas" id="le-jug" style="margin-top:10px"></div>
           </div>
         </div>
-        <div class="card fila">
+        <div class="card fila" id="le-pasos-card">
           <button type="button" id="le-prev">Paso anterior</button>
           <button type="button" id="le-next" class="pri">Siguiente paso</button>
         </div>
@@ -876,6 +907,7 @@ nav a{order:var(--o)}
 <script src="ui/progreso.js"></script>
 <script src="ui/nav-movil.js"></script>
 <script src="ui/puzzles-movil.js"></script>
+<script src="ui/lecciones-movil.js"></script>
 <script>App.iniciar();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});</script>
 </body>
