@@ -459,6 +459,35 @@ input[type=range]{accent-color:var(--oro)}
  #pz-modocard h3,#pz-temacard h3{font-size:15px;margin-bottom:8px;color:#d8c6aa}
  #pz-info{margin:8px 0 0!important}
 }
+/* Aperturas en la PC: ficha de la apertura, modo como interruptor, botones con íconos y jugadas compactas */
+@media(min-width:1024px){
+ #v-aperturas aside{display:flex;flex-direction:column;gap:12px}
+ #v-aperturas aside>.card{margin:0}
+ #ap-info-card{display:flex;flex-direction:column;padding:20px 22px 18px}
+ #ap-meta{order:-1;margin:0 0 4px;color:var(--oro);font-weight:600;font-size:13px}
+ #ap-nombre{font-size:28px;line-height:1.12;margin:0 0 10px}
+ #ap-idea{margin:0 0 14px;font-size:15px;line-height:1.55;color:#e2d4bd}
+ #ap-linea-et{margin:0 0 6px;font-size:12.5px}
+ #ap-linea{margin-top:0!important;min-height:42px}
+ #ap-juego-card{padding:14px}
+ #ap-modos{display:grid!important;grid-template-columns:1fr 1fr;gap:4px;padding:4px;margin-bottom:12px!important;border-radius:12px;background:#1a120c;border:1px solid #33251b}
+ #ap-modos button{min-height:38px;margin:0;border:0;border-radius:9px;background:none;box-shadow:none;color:#a8927a;font-weight:600}
+ #ap-modos button[aria-pressed=true]{background:#3a2a1e;color:#f2c97a;box-shadow:inset 0 0 0 1px #d9a84e66}
+ #ap-estado{font:600 16px/1.4 Figtree,sans-serif}
+ #ap-nota{margin-top:10px!important;padding:10px 14px;border-left:3px solid #d9a84e88;border-radius:0 10px 10px 0;background:#ffffff06;font-size:14.5px;line-height:1.5;color:#e2d4bd}
+ #ap-nav{display:grid!important;grid-template-columns:1fr 1fr 1.4fr 1fr;gap:8px}
+ #ap-nav button{display:grid;place-items:center;min-height:46px;margin:0;padding:0}
+ #ap-nav[hidden],#ap-prnav[hidden]{display:none!important}
+ #ap-prnav{display:grid!important;grid-template-columns:1fr 1fr;gap:8px}
+ #ap-prnav button{min-height:46px;margin:0}
+ #ap-jug-card{padding:14px 18px}
+ #ap-jug-card h3,#ap-planes-card h3{font-size:16px;margin-bottom:8px}
+ #ap-jug{max-height:120px;overflow-y:auto}
+ #ap-planes-card{padding:14px 18px}
+ #ap-planes{font-size:14px;line-height:1.5;color:#e2d4bd}
+ #ap-lista .ap.sel{background:#2a1f16;border-color:var(--oro);box-shadow:0 0 0 1px var(--oro),0 8px 24px #0006}
+ #ap-lista .grupo{scroll-margin-top:16px}
+}
 /* Libros en el celular: fichas compactas con tapa chica y atajos por nivel */
 @media(max-width:700px){
  #v-libros .cab{margin-bottom:10px}
@@ -1088,7 +1117,7 @@ nav a{order:var(--o)}
           <h2 id="ap-nombre"></h2>
           <p class="sub" id="ap-meta"></p>
           <p id="ap-idea"></p>
-          <label for="ap-linea" class="sub">Línea</label>
+          <label for="ap-linea" class="sub" id="ap-linea-et">Línea</label>
           <select id="ap-linea" style="width:100%;margin-top:4px"></select>
         </div>
         <div class="card" id="ap-juego-card">
@@ -1099,10 +1128,10 @@ nav a{order:var(--o)}
           <div id="ap-estado" class="estado"></div>
           <div class="nota" id="ap-nota" style="margin-top:12px"></div>
           <div class="fila" style="margin-top:12px" id="ap-nav">
-            <button type="button" id="ap-ini" aria-label="Al inicio">⏮</button>
-            <button type="button" id="ap-ant" aria-label="Jugada anterior">◀</button>
-            <button type="button" id="ap-sig" aria-label="Jugada siguiente" class="pri">▶</button>
-            <button type="button" id="ap-fin" aria-label="Al final">⏭</button>
+            <button type="button" id="ap-ini" aria-label="Al inicio"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 5v14M18 6l-7 6 7 6"/></svg></button>
+            <button type="button" id="ap-ant" aria-label="Jugada anterior"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button>
+            <button type="button" id="ap-sig" aria-label="Jugada siguiente" class="pri"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5l11 7-11 7z"/></svg></button>
+            <button type="button" id="ap-fin" aria-label="Al final"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 5v14M6 6l7 6-7 6"/></svg></button>
           </div>
           <div class="fila" style="margin-top:12px" id="ap-prnav" hidden>
             <button type="button" id="ap-ver">Mostrar jugada</button>
@@ -1110,7 +1139,7 @@ nav a{order:var(--o)}
           </div>
         </div>
         <div class="card" id="ap-jug-card"><h3>Jugadas</h3><div class="jugadas" id="ap-jug"></div></div>
-        <div class="card"><h3>Planes típicos</h3><ul id="ap-planes" style="margin:0;padding-left:20px"></ul></div>
+        <div class="card" id="ap-planes-card"><h3>Planes típicos</h3><ul id="ap-planes" style="margin:0;padding-left:20px"></ul></div>
       </aside>
     </div>
     <div id="ap-lista"></div>
