@@ -383,6 +383,47 @@ input[type=range]{accent-color:var(--oro)}
 }
 @media(min-width:1280px){.secciones{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(min-width:1440px){aside{font-size:16px}aside .sub{font-size:15px}.jugadas.tabla{font-size:16px}}
+/* Partidas famosas, Analizar y Coordenadas en el celular */
+.barra-m,#anm-cab,#pam-cab,.co-cab-m{display:none}
+@media(max-width:700px){
+ #v-partidas .cab,#v-analizar .cab,#v-coordenadas .cab{display:none}
+ #v-partidas .vista,#v-analizar .vista,#v-coordenadas .vista{padding-top:10px;gap:0}
+ #pam-cab,#anm-cab{display:block}
+ .tira button{flex:none;min-height:0;padding:4px 7px;border:0;border-radius:7px;background:none;box-shadow:none;font:600 14px Figtree,sans-serif;color:#d8c6aa}
+ .tira button.act{background:#d9a84e;color:#1a120c!important}
+ .tira .vacia{color:#7f6a55}
+ .tira .variante{flex:none;display:flex;gap:2px;align-items:center;padding-left:8px;border-left:1px solid #4a3627;color:#a8927a;font-size:13px}
+ .titulo-giro{display:flex;align-items:flex-start;gap:10px}
+ .titulo-giro>div{flex:1;min-width:0}
+ .giro{flex:none;width:44px;height:44px;min-height:0;padding:0;display:grid;place-items:center;border-radius:12px;background:#1f1711;border:1px solid #33251b;color:#e9dcc6;box-shadow:none}
+ #pam-cab .sub,#anm-cab .sub{margin:0 0 8px;font-size:13px}
+ #anm-cab h2:empty,#anm-cab .sub:empty{display:none}
+ #pam-barra,#com-barra{display:grid;order:0;margin:10px -6px 0}
+ #pam-barra{grid-template-columns:repeat(6,minmax(0,1fr))}
+ #pam-barra button{font-size:11px}
+ #v-partidas aside,#v-analizar aside,#v-coordenadas aside{margin-top:12px}
+ #pa-titulo,#pa-meta,#pa-nav,#pa-jug-card{display:none!important}
+ #v-partidas .estilos,#v-analizar .estilos,#v-coordenadas .estilos{display:none}
+ #pa-grupo{scroll-margin-top:12px}
+ /* Analizar: la barra de navegación existente pasa a ser una barra de botones grande */
+ #v-analizar .nav-jug{margin:10px -6px 0!important;padding:6px;gap:4px;border-radius:16px;background:#1f1711;border:1px solid #33251b}
+ #v-analizar .nav-jug button{min-height:52px;font-size:26px;border:0;border-radius:11px;background:none;box-shadow:none;color:#e9dcc6}
+ #v-analizar .nav-jug #an-adel{background:linear-gradient(180deg,#e2b45e,#c99437);color:#1a120c}
+ #v-analizar .an-tab{margin-top:4px}
+ #an-titulo{display:none}
+ /* Coordenadas: la casilla a tocar bien grande arriba del tablero */
+ #v-coordenadas .vista>aside{order:0}
+ .co-cab-m{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:8px 12px;margin-bottom:4px}
+ .co-obj-m{display:flex;flex-direction:column;align-items:center;padding:0 4px}
+ .co-obj-m span{font:500 12px Figtree,sans-serif;color:#a8927a}
+ .co-obj-m b{font:400 46px/1 'DM Serif Display',Georgia,serif;color:#f2c97a;min-width:1.6em;text-align:center;text-shadow:0 4px 18px #d9a84e44}
+ #com-estado{grid-column:1/-1;margin:0;justify-content:center;text-align:center;font-size:14px;min-height:40px}
+ #com-estado:empty{display:none}
+ #com-barra{grid-template-columns:1fr 1fr;align-items:stretch}
+ .co-barra .segmento{display:grid;margin:0;align-self:center}
+ #co-estado-card,#co-juego-card,.co-desde{display:none!important}
+ #com-barra .segmento button[aria-pressed=true]{background:#3a2a1e;color:#f2c97a;box-shadow:inset 0 0 0 1px #d9a84e88}
+}
 /* Aperturas en el celular: nombre, modo y jugadas arriba; botones para recorrer la línea debajo */
 .ap-barra,.segmento{display:none}
 @media(max-width:700px){
@@ -654,6 +695,11 @@ nav a{order:var(--o)}
     <div class="cab"><span class="medalla" aria-hidden="true">♘</span><div><h1>Analizar</h1><p>Pega una partida tuya de chess.com y mira jugada por jugada dónde te equivocaste.</p></div></div>
     <div class="vista">
       <div>
+        <div class="le-cab-m" id="anm-cab">
+          <h2 id="anm-titulo"></h2>
+          <p class="sub" id="anm-prog"></p>
+          <div class="tira ap-tira" id="anm-tira" aria-label="Jugadas de la partida"></div>
+        </div>
         <div class="an-tab"><div class="evalbar" id="an-barra" aria-label="Evaluación"><i></i><span></span></div><div id="an-tab"></div></div>
         <div class="nav-jug" style="margin-top:6px">
           <button type="button" id="an-ini" aria-label="Al principio">«</button><button type="button" id="an-atras" aria-label="Jugada anterior">‹</button>
@@ -689,16 +735,28 @@ nav a{order:var(--o)}
   <section id="v-coordenadas" hidden>
     <div class="cab"><span class="medalla" aria-hidden="true">♙&#xFE0E;</span><div><h1>Coordenadas</h1><p>Toca la casilla que aparece. Ver el tablero sin pensar te hace calcular más rápido.</p></div></div>
     <div class="vista">
+      <div class="co-cab-m" id="com-cab">
+        <div class="co-obj-m"><span>Toca</span><b id="com-obj">—</b></div>
+        <div class="pz-cifras-m"><div><b id="com-tiempo">30</b><span>Segundos</span></div><div><b id="com-pts">0</b><span>Aciertos</span></div><div><b id="com-rec">0</b><span>Récord</span></div></div>
+        <p class="pz-turno" id="com-estado" role="status"></p>
+      </div>
       <div id="co-tab"></div>
+      <div class="barra-juego barra-m co-barra" id="com-barra" role="toolbar" aria-label="Coordenadas">
+        <div class="segmento" role="group" aria-label="Ver el tablero desde">
+          <button type="button" data-hace="co-w" aria-pressed="true">Blancas</button>
+          <button type="button" data-hace="co-b" aria-pressed="false">Negras</button>
+        </div>
+        <button type="button" data-hace="co-empezar" class="destaca ancho"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5l11 7-11 7z"/></svg><span data-texto>Empezar</span></button>
+      </div>
       <aside>
-        <div class="card"><div id="co-estado" class="estado">Pulsa Empezar: tienes 30 segundos.</div></div>
-        <div class="card"><div class="objetivo" id="co-obj" aria-live="polite">—</div>
+        <div class="card" id="co-estado-card"><div id="co-estado" class="estado">Pulsa Empezar: tienes 30 segundos.</div></div>
+        <div class="card" id="co-juego-card"><div class="objetivo" id="co-obj" aria-live="polite">—</div>
           <div class="rush"><div><b id="co-tiempo">30</b><span>Segundos</span></div><div><b id="co-pts">0</b><span>Aciertos</span></div><div><b id="co-rec">0</b><span>Récord</span></div></div>
           <button type="button" id="co-empezar" class="pri" style="width:100%">Empezar</button>
         </div>
         <div class="card">
-          <p class="sub" style="margin-bottom:6px">Ver el tablero desde</p>
-          <div class="fila"><button type="button" id="co-w" aria-pressed="true">Blancas</button><button type="button" id="co-b" aria-pressed="false">Negras</button></div>
+          <p class="sub co-desde" style="margin-bottom:6px">Ver el tablero desde</p>
+          <div class="fila co-desde"><button type="button" id="co-w" aria-pressed="true">Blancas</button><button type="button" id="co-b" aria-pressed="false">Negras</button></div>
           <label class="sub" style="display:flex;gap:8px;align-items:center;margin-top:12px"><input type="checkbox" id="co-letras"> Mostrar letras y números en el borde (más fácil)</label>
         </div>
       </aside>
@@ -861,15 +919,28 @@ nav a{order:var(--o)}
   <section id="v-partidas" hidden>
     <div class="cab"><span class="medalla" aria-hidden="true">♛</span><div><h1>Partidas famosas</h1><p>Las partidas que todo ajedrecista conoce, comentadas jugada a jugada.</p></div></div>
     <div class="vista">
+      <div class="le-cab-m" id="pam-cab">
+        <div class="titulo-giro"><div><h2 id="pam-titulo"></h2><p class="sub" id="pam-meta"></p></div>
+          <button type="button" class="giro" data-hace="pa-girar" aria-label="Girar el tablero"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v16M7 20l-3-3M7 20l3-3M17 20V4M17 4l-3 3M17 4l3 3"/></svg></button></div>
+        <div class="tira ap-tira" id="pam-tira" aria-label="Jugadas de la partida"></div>
+      </div>
       <div id="pa-tab"></div>
+      <div class="barra-juego barra-m" id="pam-barra" role="toolbar" aria-label="Recorrer la partida">
+        <button type="button" data-ir="#pa-grupo"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1" fill="currentColor"/><circle cx="4" cy="12" r="1" fill="currentColor"/><circle cx="4" cy="18" r="1" fill="currentColor"/></svg><span>Partidas</span></button>
+        <button type="button" data-hace="pa-ini" aria-label="Al inicio"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 5v14M18 6l-7 6 7 6"/></svg><span>Inicio</span></button>
+        <button type="button" data-hace="pa-ant" aria-label="Jugada anterior"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg><span>Atrás</span></button>
+        <button type="button" data-hace="pa-sig" class="destaca" aria-label="Jugada siguiente"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg><span>Siguiente</span></button>
+        <button type="button" data-hace="pa-fin" aria-label="Al final"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 5v14M6 6l7 6-7 6"/></svg><span>Final</span></button>
+        <button type="button" data-hace="pa-auto"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5l11 7-11 7z"/></svg><span data-texto>Reproducir</span></button>
+      </div>
       <aside>
-        <div class="card">
+        <div class="card" id="pa-info-card">
           <h2 id="pa-titulo"></h2>
           <p class="sub" id="pa-meta"></p>
           <p id="pa-leccion"></p>
           <p class="sub" id="pa-paso"></p>
           <div class="nota" id="pa-nota"></div>
-          <div class="fila" style="margin-top:12px">
+          <div class="fila" style="margin-top:12px" id="pa-nav">
             <button type="button" id="pa-ini" aria-label="Al inicio">⏮</button>
             <button type="button" id="pa-ant" aria-label="Jugada anterior">◀</button>
             <button type="button" id="pa-sig" aria-label="Jugada siguiente" class="pri">▶</button>
@@ -878,10 +949,10 @@ nav a{order:var(--o)}
             <button type="button" id="pa-girar">Girar</button>
           </div>
         </div>
-        <div class="card"><h3>Jugadas</h3><div class="jugadas" id="pa-jug"></div></div>
+        <div class="card" id="pa-jug-card"><h3>Jugadas</h3><div class="jugadas" id="pa-jug"></div></div>
       </aside>
     </div>
-    <h3 class="grupo">Todas las partidas</h3>
+    <h3 class="grupo" id="pa-grupo">Todas las partidas</h3>
     <div class="lista" id="pa-lista"></div>
   </section>
 
@@ -950,6 +1021,8 @@ nav a{order:var(--o)}
 <script src="ui/puzzles-movil.js"></script>
 <script src="ui/lecciones-movil.js"></script>
 <script src="ui/aperturas-movil.js"></script>
+<script src="ui/espejo-movil.js"></script>
+<script src="ui/secciones-movil.js"></script>
 <script>App.iniciar();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});</script>
 </body>
