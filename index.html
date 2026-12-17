@@ -383,6 +383,32 @@ input[type=range]{accent-color:var(--oro)}
 }
 @media(min-width:1280px){.secciones{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(min-width:1440px){aside{font-size:16px}aside .sub{font-size:15px}.jugadas.tabla{font-size:16px}}
+/* Puzzles en el celular: marcador y turno arriba del tablero, botones debajo */
+.pz-arriba,.pz-barra{display:none}
+@media(max-width:700px){
+ #v-puzzles .cab{display:none}
+ #v-puzzles .vista{padding-top:8px;gap:0}
+ .pz-arriba{display:grid;gap:8px;margin-bottom:4px}
+ .pz-cifras-m{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:#1f1711;border:1px solid #33251b;border-radius:14px;overflow:hidden}
+ .pz-cifras-m div{display:flex;flex-direction:column;align-items:center;padding:7px 4px 6px;line-height:1.1}
+ .pz-cifras-m div+div{border-left:1px solid #33251b}
+ .pz-cifras-m b{font:400 22px 'DM Serif Display',Georgia,serif;color:#fbefd8}
+ .pz-cifras-m span{font:500 11.5px Figtree,sans-serif;color:#a8927a;margin-top:2px}
+ .pz-cifras-m .sube b{color:#8fdca9}.pz-cifras-m .baja b{color:#ff9f8c}
+ .pz-turno{display:flex;align-items:center;gap:10px;min-height:46px;padding:8px 12px;border-radius:12px;background:#2e2318;border:1px solid #4a3824;color:#f6dfb2;font:600 15px/1.3 Figtree,sans-serif}
+ .pz-turno.ok{background:#16291e;border-color:#2b5a3d;color:#c3ecd1}
+ .pz-turno.mal{background:#33170f;border-color:#6b2e22;color:#ffd0c4}
+ .pz-turno i{flex:none;width:22px;height:22px;border-radius:50%;box-shadow:0 0 0 2px #0006,inset 0 -3px 0 #0003}
+ .pz-turno i.w{background:#f4ead8}.pz-turno i.b{background:#2a1d14;box-shadow:0 0 0 2px #b88a4a88}
+ .pz-turno i.no{display:none}
+ #pz-m-barra{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));order:0;margin:10px -6px 0}
+ .pz-barra button[hidden]{display:none}
+ #pz-m-barra.rush{grid-template-columns:1fr 3fr}
+ .pz-barra .ancho{flex-direction:row;gap:8px;font-size:15px}
+ #v-puzzles aside{margin-top:14px}
+ #v-puzzles aside>.card:first-child,#pz-botones,#pz-cifras{display:none!important}
+ #v-puzzles .estilos{display:none}
+}
 /* Pantalla de juego del celular: jugadas arriba, reloj a la vista, botones debajo del tablero */
 .tira,.barra-juego{display:none}
 @media(max-width:700px){
@@ -639,10 +665,21 @@ nav a{order:var(--o)}
   <section id="v-puzzles" hidden>
     <div class="cab"><span class="medalla" aria-hidden="true">♞</span><div><h1>Puzzles</h1><p>Encuentra la mejor jugada. Tu nivel sube cuando aciertas y baja cuando fallas.</p></div></div>
     <div class="vista">
+      <div class="pz-arriba" id="pz-m-arriba">
+        <div class="pz-cifras-m" id="pz-m-cifras"></div>
+        <div class="pz-turno" id="pz-m-estado" role="status"><i id="pz-m-rey"></i><span></span></div>
+      </div>
       <div id="pz-tab"></div>
+      <div class="barra-juego pz-barra" id="pz-m-barra" role="toolbar" aria-label="Acciones del puzzle">
+        <button type="button" data-hace="ajustes"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg><span>Modo</span></button>
+        <button type="button" data-hace="pz-pista"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.4 1 1.1 1 1.8V16h5v-.3c0-.7.4-1.4 1-1.8A6 6 0 0 0 12 3z"/></svg><span>Pista</span></button>
+        <button type="button" data-hace="pz-sol"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>Solución</span></button>
+        <button type="button" data-hace="pz-otra" class="destaca"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg><span>Siguiente</span></button>
+        <button type="button" data-hace="pz-r-empezar" class="destaca ancho"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5l11 7-11 7z"/></svg><span>Empezar</span></button>
+      </div>
       <aside>
         <div class="card"><div id="pz-estado" class="estado">Cargando puzzles…</div></div>
-        <div class="card">
+        <div class="card" id="pz-modocard">
           <label for="pz-modo"><h3>Modo</h3></label>
           <select id="pz-modo" style="width:100%"><option value="normal">Normal: tu nivel sube y baja</option><option value="errores">Mis errores: repasa los que fallaste</option><option value="t3">Contrarreloj: 3 minutos</option><option value="t5">Contrarreloj: 5 minutos</option><option value="sup">Supervivencia: 3 errores y fuera</option></select>
           <p class="sub" id="pz-modo-info" style="margin-top:8px"></p>
@@ -838,6 +875,7 @@ nav a{order:var(--o)}
 <script src="ui/biblioteca.js"></script>
 <script src="ui/progreso.js"></script>
 <script src="ui/nav-movil.js"></script>
+<script src="ui/puzzles-movil.js"></script>
 <script>App.iniciar();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});</script>
 </body>
