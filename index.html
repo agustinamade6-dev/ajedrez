@@ -383,6 +383,29 @@ input[type=range]{accent-color:var(--oro)}
 }
 @media(min-width:1280px){.secciones{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(min-width:1440px){aside{font-size:16px}aside .sub{font-size:15px}.jugadas.tabla{font-size:16px}}
+/* Aperturas en el celular: nombre, modo y jugadas arriba; botones para recorrer la línea debajo */
+.ap-barra,.segmento{display:none}
+@media(max-width:700px){
+ #v-aperturas .cab{display:none}
+ #v-aperturas .vista{padding-top:10px;gap:0}
+ .ap-cab-m h2{margin-bottom:2px}
+ .ap-cab-m .sub{margin:0 0 10px;font-size:13px}
+ .segmento{display:grid;grid-template-columns:1fr 1fr;padding:3px;border-radius:12px;background:#1f1711;border:1px solid #33251b;margin-bottom:8px}
+ .segmento button{min-height:40px;border:0;border-radius:9px;background:none;color:#bfa98c;font:600 14.5px Figtree,sans-serif;box-shadow:none}
+ .segmento button[aria-pressed=true]{background:#d9a84e;color:#1a120c;box-shadow:0 2px 8px #0006}
+ .ap-tira{display:flex;margin-bottom:2px}
+ .ap-tira span{flex:none;font:600 14px Figtree,sans-serif;color:#d8c6aa;padding:4px 7px;border-radius:7px}
+ .ap-tira span.n{color:#7f6a55;padding-inline:2px 0;font-weight:500}
+ .ap-tira span.act{background:#d9a84e;color:#1a120c}
+ #apm-barra{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));order:0;margin:10px -6px 0}
+ #apm-barra.practicar{grid-template-columns:1fr 2fr 2fr}
+ #apm-barra button[hidden]{display:none}
+ #v-aperturas aside{margin-top:12px;display:flex;flex-direction:column}
+ #ap-juego-card{order:-1}
+ #ap-nombre,#ap-meta,#ap-modos,#ap-nav,#ap-prnav,#ap-jug-card{display:none!important}
+ #v-aperturas .estilos{display:none}
+ #ap-lista{scroll-margin-top:12px}
+}
 /* Lecciones en el celular: título y avance arriba del tablero, botones de paso debajo */
 .le-cab-m,.le-barra{display:none}
 @media(max-width:700px){
@@ -782,17 +805,35 @@ nav a{order:var(--o)}
   <section id="v-aperturas" hidden>
     <div class="cab"><span class="medalla" aria-hidden="true">♜</span><div><h1>Aperturas</h1><p>Aprende cada línea jugada a jugada y después practícala de memoria contra el tablero.</p></div></div>
     <div class="vista">
+      <div class="le-cab-m ap-cab-m" id="apm-cab">
+        <h2 id="apm-nombre"></h2>
+        <p class="sub" id="apm-meta"></p>
+        <div class="segmento" role="group" aria-label="Modo">
+          <button type="button" data-hace="ap-m-ap" aria-pressed="true">Aprender</button>
+          <button type="button" data-hace="ap-m-pr" aria-pressed="false">Practicar</button>
+        </div>
+        <div class="tira ap-tira" id="apm-tira" aria-label="Jugadas de la línea"></div>
+      </div>
       <div id="ap-tab"></div>
+      <div class="barra-juego ap-barra" id="apm-barra" role="toolbar" aria-label="Recorrer la línea">
+        <button type="button" data-hace="lista"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1" fill="currentColor"/><circle cx="4" cy="12" r="1" fill="currentColor"/><circle cx="4" cy="18" r="1" fill="currentColor"/></svg><span>Aperturas</span></button>
+        <button type="button" data-hace="ap-ini" data-modo="aprender" aria-label="Al inicio"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 5v14M18 6l-7 6 7 6"/></svg><span>Inicio</span></button>
+        <button type="button" data-hace="ap-ant" data-modo="aprender" aria-label="Jugada anterior"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg><span>Atrás</span></button>
+        <button type="button" data-hace="ap-sig" data-modo="aprender" class="destaca" aria-label="Jugada siguiente"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg><span>Siguiente</span></button>
+        <button type="button" data-hace="ap-fin" data-modo="aprender" aria-label="Al final"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 5v14M6 6l7 6-7 6"/></svg><span>Final</span></button>
+        <button type="button" data-hace="ap-ver" data-modo="practicar"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span>Mostrar jugada</span></button>
+        <button type="button" data-hace="ap-rei" data-modo="practicar" class="destaca"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><span>Empezar de nuevo</span></button>
+      </div>
       <aside>
-        <div class="card">
+        <div class="card" id="ap-info-card">
           <h2 id="ap-nombre"></h2>
           <p class="sub" id="ap-meta"></p>
           <p id="ap-idea"></p>
           <label for="ap-linea" class="sub">Línea</label>
           <select id="ap-linea" style="width:100%;margin-top:4px"></select>
         </div>
-        <div class="card">
-          <div class="fila" style="margin-bottom:12px">
+        <div class="card" id="ap-juego-card">
+          <div class="fila" style="margin-bottom:12px" id="ap-modos">
             <button type="button" id="ap-m-ap" aria-pressed="true">Aprender</button>
             <button type="button" id="ap-m-pr" aria-pressed="false">Practicar</button>
           </div>
@@ -809,7 +850,7 @@ nav a{order:var(--o)}
             <button type="button" id="ap-rei" class="pri">Empezar de nuevo</button>
           </div>
         </div>
-        <div class="card"><h3>Jugadas</h3><div class="jugadas" id="ap-jug"></div></div>
+        <div class="card" id="ap-jug-card"><h3>Jugadas</h3><div class="jugadas" id="ap-jug"></div></div>
         <div class="card"><h3>Planes típicos</h3><ul id="ap-planes" style="margin:0;padding-left:20px"></ul></div>
       </aside>
     </div>
@@ -908,6 +949,7 @@ nav a{order:var(--o)}
 <script src="ui/nav-movil.js"></script>
 <script src="ui/puzzles-movil.js"></script>
 <script src="ui/lecciones-movil.js"></script>
+<script src="ui/aperturas-movil.js"></script>
 <script>App.iniciar();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});</script>
 </body>
