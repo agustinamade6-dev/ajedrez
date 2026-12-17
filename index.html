@@ -588,6 +588,7 @@ input[type=range]{accent-color:var(--oro)}
 nav a{order:var(--o)}
 .n-hoja{display:contents}
 .n-mas{display:none}
+.n-hoja-cab,.n-sub{display:none}
 .solo-tactil{display:none}
 @media(pointer:coarse){.solo-raton{display:none}.solo-tactil{display:inline}}
 @media(max-width:700px){
@@ -600,11 +601,20 @@ nav a{order:var(--o)}
  nav>a[aria-current=page],.n-mas.actual,.n-mas[aria-expanded=true]{opacity:1;background:#33251b;color:#fbefd8;box-shadow:inset 0 0 0 1px #5a4330}
  nav>a[aria-current=page] i,.n-mas.actual i{color:var(--oro)}
  .n-mas{order:99;cursor:pointer}
- .n-hoja{display:none;position:fixed;left:10px;right:10px;bottom:calc(76px + env(safe-area-inset-bottom));grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:12px;border-radius:18px;background:#221912;border:1px solid #4a3627;box-shadow:0 0 0 100vmax #000a,0 20px 40px #000}
- nav.abierta .n-hoja{display:grid;animation:hoja .18s ease-out}
- .n-hoja a{min-height:76px;font-size:13px;opacity:.9;background:#2b2017;border-radius:12px}
- .n-hoja a i{font-size:27px;height:30px}
- .n-hoja a[aria-current=page]{background:#33251b;box-shadow:inset 0 0 0 1px var(--oro);opacity:1}
+ .n-hoja{display:none;position:fixed;left:0;right:0;bottom:0;z-index:-1;max-height:calc(100dvh - 60px);overflow-y:auto;flex-direction:column;gap:6px;padding:6px 12px calc(84px + env(safe-area-inset-bottom));border-radius:22px 22px 0 0;background:#1c140e;border-top:1px solid #4a3627;box-shadow:0 0 0 100vmax #000b,0 -20px 40px #0008}
+ nav.abierta .n-hoja{display:flex;animation:hoja-sube .24s cubic-bezier(.2,.8,.2,1)}
+ @keyframes hoja-sube{from{transform:translateY(40%);opacity:0}to{transform:none;opacity:1}}
+ .n-hoja-cab{display:grid;grid-template-columns:1fr auto;align-items:center;padding:2px 2px 6px}
+ .n-asa{grid-column:1/-1;justify-self:center;width:40px;height:4px;border-radius:4px;background:#5a4330;margin:4px 0 10px}
+ .n-hoja-cab strong{font:400 22px 'DM Serif Display',Georgia,serif;color:#fbefd8;padding-left:4px}
+ .n-cerrar{width:40px;height:40px;min-height:0;padding:0;display:grid;place-items:center;border-radius:50%;background:#2b2017;border:1px solid #3a2a1e;color:#e9dcc6;box-shadow:none}
+ .n-hoja a{flex-direction:row;justify-content:flex-start;gap:14px;min-height:64px;padding:8px 14px 8px 10px;text-align:left;font:600 15.5px Figtree,sans-serif;opacity:1;background:#251b14;border:1px solid #33251b;border-radius:14px}
+ .n-hoja a i{flex:none;width:44px;height:44px;border-radius:50%;font-size:24px;background:#1a120c;border:1px solid #5a4330;color:var(--oro)}
+ .n-hoja a::after{content:'';margin-left:auto;flex:none;width:8px;height:8px;border-right:2px solid #8a7058;border-top:2px solid #8a7058;transform:rotate(45deg)}
+ .n-txt{display:flex;flex-direction:column;gap:2px;min-width:0}
+ .n-hoja .n-sub{display:block;font:500 12.5px/1.3 Figtree,sans-serif;color:#a8927a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .n-hoja a[aria-current=page]{background:#33251b;box-shadow:inset 0 0 0 1px var(--oro)}
+ .n-hoja a[aria-current=page] i{background:var(--oro);color:#1a120c;border-color:var(--oro)}
  main{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
  footer{padding-bottom:calc(74px + env(safe-area-inset-bottom))}
  .vista .tablero{width:calc(100% + 20px);max-width:none;margin:12px -10px 10px;box-shadow:0 0 0 2px #b88a4a66,0 0 0 5px #2a1b11,0 0 0 6px #5b3f2a,0 16px 34px #000a}
@@ -654,13 +664,15 @@ nav a{order:var(--o)}
     <a href="#puzzles" id="n-puzzles" style="--o:4"><i aria-hidden="true">♞</i>Puzzles</a>
     <a href="#lecciones" id="n-lecciones" style="--o:6"><i aria-hidden="true">♝</i>Lecciones</a>
     <button type="button" id="n-mas" class="n-mas" aria-expanded="false" aria-controls="n-hoja"><i aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><circle cx="5" cy="12" r="2.2" fill="currentColor"/><circle cx="12" cy="12" r="2.2" fill="currentColor"/><circle cx="19" cy="12" r="2.2" fill="currentColor"/></svg></i>Más</button>
-    <div class="n-hoja" id="n-hoja">
-      <a href="#analizar" id="n-analizar" style="--o:3"><i aria-hidden="true">♘</i>Analizar</a>
-      <a href="#coordenadas" id="n-coordenadas" style="--o:5"><i aria-hidden="true">♙&#xFE0E;</i>Coordenadas</a>
-      <a href="#aperturas" id="n-aperturas" style="--o:7"><i aria-hidden="true">♜</i>Aperturas</a>
-      <a href="#partidas" id="n-partidas" style="--o:8"><i aria-hidden="true">♛</i>Partidas famosas</a>
-      <a href="#libros" id="n-libros" style="--o:9"><i aria-hidden="true">♗</i>Libros</a>
-      <a href="#progreso" id="n-progreso" style="--o:10"><i aria-hidden="true">♖</i>Mi progreso</a>
+    <div class="n-hoja" id="n-hoja" role="dialog" aria-label="Más secciones">
+      <div class="n-hoja-cab"><span class="n-asa" aria-hidden="true"></span><strong>Más secciones</strong>
+        <button type="button" class="n-cerrar" id="n-cerrar" aria-label="Cerrar"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+      <a href="#analizar" id="n-analizar" style="--o:3"><i aria-hidden="true">♘</i><span class="n-txt">Analizar<small class="n-sub" id="ns-analizar">Revisa tus partidas con Stockfish</small></span></a>
+      <a href="#coordenadas" id="n-coordenadas" style="--o:5"><i aria-hidden="true">♙&#xFE0E;</i><span class="n-txt">Coordenadas<small class="n-sub" id="ns-coordenadas">Encuentra casillas contra el reloj</small></span></a>
+      <a href="#aperturas" id="n-aperturas" style="--o:7"><i aria-hidden="true">♜</i><span class="n-txt">Aperturas<small class="n-sub" id="ns-aperturas">Estudia y practica líneas</small></span></a>
+      <a href="#partidas" id="n-partidas" style="--o:8"><i aria-hidden="true">♛</i><span class="n-txt">Partidas famosas<small class="n-sub" id="ns-partidas">Clásicas comentadas jugada a jugada</small></span></a>
+      <a href="#libros" id="n-libros" style="--o:9"><i aria-hidden="true">♗</i><span class="n-txt">Libros<small class="n-sub" id="ns-libros">Clásicos para seguir aprendiendo</small></span></a>
+      <a href="#progreso" id="n-progreso" style="--o:10"><i aria-hidden="true">♖</i><span class="n-txt">Mi progreso<small class="n-sub" id="ns-progreso">Tu nivel, rachas y calendario</small></span></a>
     </div>
   </nav>
   <button type="button" id="sonido" class="son" aria-pressed="true" title="Activar o silenciar el sonido de las jugadas"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path class="ondas" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="tachado" d="M16 9l6 6M22 9l-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Sonido</span></button>
