@@ -383,6 +383,30 @@ input[type=range]{accent-color:var(--oro)}
 }
 @media(min-width:1280px){.secciones{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(min-width:1440px){aside{font-size:16px}aside .sub{font-size:15px}.jugadas.tabla{font-size:16px}}
+/* Mi progreso en el celular: atajos arriba, tarjetas más compactas */
+.pr-saltos{display:none}
+@media(max-width:700px){
+ #v-progreso .cab{margin-bottom:10px}
+ #v-progreso .cab p{font-size:12.5px}
+ .pr-saltos{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;position:sticky;top:0;z-index:5;margin:0 -16px 12px;padding:8px 16px;background:#150f0bee;border-bottom:1px solid #2a1f17}
+ .pr-saltos::-webkit-scrollbar{display:none}
+ .pr-saltos button{flex:none;min-height:36px;padding:0 14px;border-radius:999px;background:#1f1711;border:1px solid #33251b;color:#e9dcc6;font:600 13.5px Figtree,sans-serif;box-shadow:none}
+ #v-progreso .vista{gap:12px}
+ #v-progreso .vista.dos[style]{margin-top:12px!important}
+ #v-progreso .card{padding:16px 14px;scroll-margin-top:64px}
+ #v-progreso .card h3{font-size:19px;margin-bottom:10px}
+ #v-progreso .cifras{gap:6px}
+ #v-progreso .cifras>div{padding:10px 4px 8px;border-radius:12px;background:#ffffff08;border:1px solid #ffffff10}
+ #v-progreso .cifras b{font-size:24px}
+ #v-progreso .cifras span{display:block;font-size:11.5px;line-height:1.25;margin-top:2px}
+ #pr-c-puzzles .cifras>div:first-child b{color:#f2c97a}
+ #pr-barras{height:84px}
+ #v-progreso .fila-barra{font-size:13.5px;margin-bottom:9px;gap:5px 8px}
+ #pr-bot .fila-barra.sin-jugar{display:none}
+ #pr-meta{width:100%;min-height:44px}
+ #v-progreso .calendario{gap:4px;max-width:none}
+ #v-progreso .calendario span{border-radius:7px;font-size:12.5px}
+}
 /* Inicio en el celular: lo de hoy primero, después todas las secciones en mosaico */
 .in-grupo{display:none}
 @media(max-width:700px){
@@ -952,7 +976,7 @@ nav a{order:var(--o)}
       </div>
       <div id="pa-tab"></div>
       <div class="barra-juego barra-m" id="pam-barra" role="toolbar" aria-label="Recorrer la partida">
-        <button type="button" data-ir="#pa-grupo"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1" fill="currentColor"/><circle cx="4" cy="12" r="1" fill="currentColor"/><circle cx="4" cy="18" r="1" fill="currentColor"/></svg><span>Partidas</span></button>
+        <button type="button" data-salta="#pa-grupo"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1" fill="currentColor"/><circle cx="4" cy="12" r="1" fill="currentColor"/><circle cx="4" cy="18" r="1" fill="currentColor"/></svg><span>Partidas</span></button>
         <button type="button" data-hace="pa-ini" aria-label="Al inicio"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 5v14M18 6l-7 6 7 6"/></svg><span>Inicio</span></button>
         <button type="button" data-hace="pa-ant" aria-label="Jugada anterior"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg><span>Atrás</span></button>
         <button type="button" data-hace="pa-sig" class="destaca" aria-label="Jugada siguiente"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg><span>Siguiente</span></button>
@@ -991,8 +1015,15 @@ nav a{order:var(--o)}
   <!-- ================= PROGRESO ================= -->
   <section id="v-progreso" hidden>
     <div class="cab"><span class="medalla" aria-hidden="true">♖</span><div><h1>Mi progreso</h1><p id="pr-guardado"></p></div></div>
+    <nav class="pr-saltos" id="pr-saltos" aria-label="Ir a una parte de tu progreso">
+      <button type="button" data-salta="#pr-c-puzzles">Puzzles</button>
+      <button type="button" data-salta="#pr-c-temas">Temas</button>
+      <button type="button" data-salta="#pr-c-dias">Días</button>
+      <button type="button" data-salta="#pr-c-bot">Bot</button>
+      <button type="button" data-salta="#pr-c-aps">Aperturas</button>
+    </nav>
     <div class="vista dos">
-      <div class="card">
+      <div class="card" id="pr-c-puzzles">
         <h3>Nivel en puzzles</h3>
         <div class="cifras" style="margin-bottom:16px">
           <div><b id="pr-rating"></b><span>Nivel actual</span></div>
@@ -1003,20 +1034,20 @@ nav a{order:var(--o)}
         <p class="sub" id="pr-rango" style="margin-top:6px"></p>
         <p class="sub">Mejor racha: <b id="pr-racha"></b></p>
       </div>
-      <div class="card"><h3>Puzzles por tema</h3><div id="pr-temas"></div></div>
+      <div class="card" id="pr-c-temas"><h3>Puzzles por tema</h3><div id="pr-temas"></div></div>
     </div>
     <div class="vista dos" style="margin-top:18px">
-      <div class="card"><h3>Objetivo diario</h3>
+      <div class="card" id="pr-c-dias"><h3>Objetivo diario</h3>
         <p class="sub">Un día cuenta como cumplido con los puzzles del objetivo y además una lección, una partida contra el bot o un análisis.</p>
         <label for="pr-meta" class="sub" style="display:block;margin:10px 0 6px">Puzzles por día</label>
         <select id="pr-meta"><option value="5">5 puzzles</option><option value="10">10 puzzles</option><option value="20">20 puzzles</option><option value="30">30 puzzles</option></select>
         <div class="cifras" style="margin-top:14px"><div><b id="pr-dias"></b><span>Días seguidos</span></div><div><b id="pr-mejor-dias"></b><span>Mejor racha de días</span></div><div><b id="pr-mes"></b><span>Días cumplidos este mes</span></div></div>
       </div>
-      <div class="card"><h3 id="pr-cal-t">Calendario</h3><div class="calendario" id="pr-cal"></div><p class="sub" style="margin-top:8px">Verde fuerte: objetivo cumplido. Verde claro: entrenaste algo.</p></div>
+      <div class="card" id="pr-c-cal"><h3 id="pr-cal-t">Calendario</h3><div class="calendario" id="pr-cal"></div><p class="sub" style="margin-top:8px">Verde fuerte: objetivo cumplido. Verde claro: entrenaste algo.</p></div>
     </div>
     <div class="vista dos" style="margin-top:18px">
-      <div class="card"><h3>Partidas contra el bot</h3><p class="sub">Ganadas-tablas-perdidas por nivel.</p><div id="pr-bot"></div></div>
-      <div class="card"><h3>Aperturas</h3><p class="sub" id="pr-lec"></p><p class="sub">Una línea queda dominada al practicarla 3 veces sin errores.</p><div id="pr-aps"></div></div>
+      <div class="card" id="pr-c-bot"><h3>Partidas contra el bot</h3><p class="sub">Ganadas-tablas-perdidas por nivel.</p><div id="pr-bot"></div></div>
+      <div class="card" id="pr-c-aps"><h3>Aperturas</h3><p class="sub" id="pr-lec"></p><p class="sub">Una línea queda dominada al practicarla 3 veces sin errores.</p><div id="pr-aps"></div></div>
     </div>
   </section>
 </main>

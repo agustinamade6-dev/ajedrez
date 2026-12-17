@@ -54,7 +54,8 @@
       $('#pr-racha').textContent = g.mejorRacha;
       const h = g.historial.length ? g.historial : [g.rating];
       const min = Math.min(...h) - 30, max = Math.max(...h) + 30;
-      $('#pr-barras').hidden = !g.historial.length;
+      // REGRESIÓN: con un solo puzzle el gráfico era un bloque lleno sin información; mostrarlo desde 2 puntos.
+      $('#pr-barras').hidden = g.historial.length < 2;
       $('#pr-barras').innerHTML = h.map(v => `<i style="height:${Math.round((v - min) / (max - min) * 100)}%" title="${v}"></i>`).join('');
       $('#pr-rango').textContent = g.historial.length ? `Últimos ${h.length} puzzles: entre ${Math.min(...h)} y ${Math.max(...h)}` : 'Todavía no resolviste puzzles.';
       const temas = Object.entries(g.temas).filter(([t]) => !App.TEMAS_OCULTOS.includes(t)).sort((a, b) => b[1].n - a[1].n).slice(0, 12);
@@ -62,9 +63,10 @@
         const pc = Math.round(x.ok / x.n * 100);
         return `<div class="fila-barra"><span>${App.esc(App.nombreTema(t))}</span><span class="barra"><i style="width:${pc}%" class="${pc < 50 ? 'flojo' : ''}"></i></span><span>${pc}% · ${x.n}</span></div>`;
       }).join('') + '<p class="sub">En rojo, los temas para reforzar.</p>' : '<p class="sub">Resuelve algunos puzzles para ver tus temas fuertes y débiles.</p>';
-      $('#pr-bot').innerHTML = Array.from({ length: 10 }, (_, k) => k + 1).map(n => {
+      const jugoBot = Object.values(g.bot).some(x => x.g + x.e + x.p);
+      $('#pr-bot').innerHTML = (jugoBot ? '' : '<p class="sub">Todavía no jugaste contra el bot. Tus resultados por nivel van a aparecer acá.</p>') + Array.from({ length: 10 }, (_, k) => k + 1).map(n => {
         const x = g.bot[n] || { g: 0, e: 0, p: 0 }, t = x.g + x.e + x.p;
-        return `<div class="fila-barra"><span>Nivel ${n} · ${App.esc(App.NIVELES_BOT[n])}</span><span class="barra"><i style="width:${t ? Math.round((x.g + x.e / 2) / t * 100) : 0}%"></i></span><span>${t ? `${x.g}-${x.e}-${x.p}` : '—'}</span></div>`;
+        return `<div class="fila-barra${t ? '' : ' sin-jugar'}"><span>Nivel ${n} · ${App.esc(App.NIVELES_BOT[n])}</span><span class="barra"><i style="width:${t ? Math.round((x.g + x.e / 2) / t * 100) : 0}%"></i></span><span>${t ? `${x.g}-${x.e}-${x.p}` : '—'}</span></div>`;
       }).join('');
       $('#pr-lec').textContent = `${r.hechas} de ${r.lecs} lecciones completadas · ${Object.keys(g.partidasVistas).length} de ${window.PARTIDAS.length} partidas famosas vistas`;
       $('#pr-aps').innerHTML = window.APERTURAS.map(a => a.lineas.map((l, k) => {

@@ -31,7 +31,8 @@
   };
 
   // Barra de botones: cada botón con data-hace="id" pulsa el botón original con ese id
-  // y copia de él si está desactivado u oculto; data-ir="selector" lleva a esa parte de la página
+  // y copia de él si está desactivado u oculto; data-salta="selector" lleva a esa parte de la página
+  // REGRESIÓN: antes era data-ir, que Inicio usa para cambiar de sección y le pisaba el clic.
   App.barraEspejo = barra => {
     const b = $(barra);
     if (!b) return;
@@ -50,7 +51,7 @@
     b.addEventListener('click', e => {
       const x = e.target.closest('button');
       if (!x || x.disabled) return;
-      if (x.dataset.ir) { $(x.dataset.ir).scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); return; }
+      if (x.dataset.salta) { $(x.dataset.salta).scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); return; }
       if (x.dataset.hace) $('#' + x.dataset.hace).click();
     });
   };

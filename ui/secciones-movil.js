@@ -21,3 +21,6 @@
   App.textoEspejo('#co-estado', '#com-estado', true);
   App.barraEspejo('#com-barra');
 })();
+
+// Mi progreso: atajos a cada parte
+App.barraEspejo('#pr-saltos');
