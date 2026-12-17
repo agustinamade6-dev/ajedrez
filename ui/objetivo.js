@@ -39,6 +39,12 @@
     return mejor;
   };
 
+  // Avance del objetivo de hoy de 0 a 1: los puzzles valen 3/4 y la lección, partida o análisis 1/4
+  App.avanceHoy = () => {
+    const h = App.hoy(), pz = puzzlesDe(h), meta = App.meta(), extra = extraDe(h) >= 1;
+    return { avance: Math.min(pz / meta, 1) * 0.75 + (extra ? 0.25 : 0), cumplido: App.diaCumplido(h) };
+  };
+
   App.pintarObjetivo = () => {
     const h = App.hoy(), pz = puzzlesDe(h), meta = App.meta(), extra = extraDe(h) >= 1;
     if ($('#in-meta')) {
@@ -48,7 +54,7 @@
       const racha = App.rachaDias();
       $('#in-meta').textContent = falta.length ? `${Math.min(pz, meta)}/${meta} puzzles · te falta ${falta.join(' y ')}`
         : `¡Cumplido! ${racha} día${racha === 1 ? '' : 's'} seguido${racha === 1 ? '' : 's'}.`;
-      $('#in-b-meta').style.width = Math.round((Math.min(pz / meta, 1) * 0.75 + (extra ? 0.25 : 0)) * 100) + '%';
+      $('#in-b-meta').style.width = Math.round(App.avanceHoy().avance * 100) + '%';
     }
     if ($('#pr-cal')) {
       $('#pr-meta').value = String(meta);
