@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="iconos/icono-apple-180.png">
+<link rel="icon" href="iconos/icono-192.png">
+<meta name="theme-color" content="#140e0a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Ajedrez">
+<title>Mi escuela de ajedrez</title>
+<meta name="claude:search" content="Escuela de ajedrez personal y gratuita: juega contra un bot con diez niveles y rating aproximado, con reloj y jugadas anticipadas; revisa tus partidas jugada por jugada con imprecisiones, errores y errores graves marcados; pega partidas de chess.com en PGN para analizarlas con barra de evaluación. Puzzles tácticos con nivel, repaso de los que fallaste, contrarreloj y supervivencia; entrenador de coordenadas; aperturas, curso de táctica, mates, finales y estrategia con práctica contra el bot; partidas famosas y libros. Objetivo diario, racha y calendario. Se usa en PC y en celular, con barra de secciones abajo en el teléfono. Todo en español.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Figtree:wght@400;500;600;700&family=Noto+Sans+Symbols+2&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f5efe5,#120e0b);--panel:light-dark(#fffbf4,#1c1612);--panel2:light-dark(#f1e8da,#241c16);--ink:light-dark(#23180f,#f3e9db);--sub:light-dark(#6b5a4a,#b8a693);
+--line:light-dark(#e4d7c4,#33281f);--nogal:#22150d;--nogal2:#3b2417;--crema:#f7ecda;--claro:#efd8b2;--oscuro:#a8754f;
+--acc:light-dark(#0a7470,#2fb5ae);--acc-ink:light-dark(#fff,#062120);--acc-suave:light-dark(#dff1ef,#10302e);--oro:#e3ad4d;--ok:light-dark(#18803f,#4fd07e);--mal:light-dark(#c42b2b,#ff7a7a);
+--sombra:0 1px 2px #0000000f,0 8px 24px light-dark(#3b24170f,#00000055)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root[data-tablero=oceano]{--claro:#f6efe4;--oscuro:#4f8fae}
+:root[data-tablero=torneo]{--claro:#eeeed2;--oscuro:#769656}
+:root[data-tablero=marmol]{--claro:#e9e6e0;--oscuro:#8f8a83}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}html{scroll-padding-top:90px}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip;min-height:100vh;display:flex;flex-direction:column}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+h1,h2,h3,h4{font-family:'DM Serif Display',Georgia,serif;font-weight:700;letter-spacing:-.01em}
+h1{font-size:clamp(32px,4.4vw,52px);line-height:1.05;margin:0}
+h2{font-size:clamp(24px,2.6vw,32px);line-height:1.1;margin:0 0 6px}
+h3{font-size:19px;line-height:1.25;margin:0 0 8px}
+h4{font-size:17px;line-height:1.25;margin:0 0 4px}
+p{margin:0 0 10px}
+.sub{color:var(--sub);font-size:14px}
+.kicker{color:var(--acc);font-weight:600;font-size:14px;margin:0 0 4px}
+/* --- Cabecera --- */
+header{background:var(--nogal);color:var(--crema);position:sticky;top:0;z-index:5;box-shadow:0 2px 0 #0003}
+header .in{max-width:1280px;margin:auto;display:flex;align-items:center;gap:6px 26px;padding:8px max(16px,3vw);flex-wrap:wrap}
+.marca{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--crema);font:400 21px/1 'DM Serif Display',Georgia,serif;flex:none}
+.marca span:first-child{font:34px/1 "Noto Sans Symbols 2","Segoe UI Symbol";color:var(--oro)}
+nav{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;flex:1 1 auto;margin-inline:-6px}
+nav::-webkit-scrollbar{display:none}
+nav a{flex:none;color:var(--crema);text-decoration:none;padding:8px 13px;border-radius:99px;font-weight:600;font-size:15px;min-height:44px;display:inline-flex;align-items:center;gap:7px;opacity:.8}
+nav a i{font:normal 19px/1 "Noto Sans Symbols 2","Segoe UI Symbol";color:var(--oro)}
+nav a:hover{opacity:1;background:#ffffff12}
+nav a[aria-current=page]{background:var(--crema);color:var(--nogal);opacity:1}
+nav a[aria-current=page] i{color:var(--nogal2)}
+.son{flex:none;display:inline-flex;align-items:center;gap:7px;background:#ffffff12;border:1px solid #ffffff22;color:var(--crema);border-radius:99px;padding:8px 14px}
+.son:hover{background:#ffffff22;border-color:#ffffff44}
+.son[aria-pressed=true]{background:#ffffff12;border-color:#ffffff22;color:var(--crema)}
+.son .tachado{display:none}.son[aria-pressed=false] .tachado{display:inline}.son[aria-pressed=false] .ondas{display:none}
+.son[aria-pressed=false]{opacity:.7}
+nav{flex:1 1 0}
+@media(max-width:1023px){nav{order:3;flex-basis:100%;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}.son{margin-left:auto}}
+@media(max-width:560px){.son span{display:none}.son{padding:8px 12px}}
+main{max-width:1280px;width:100%;margin:0 auto;padding:0 max(16px,3vw) 56px;flex:1}
+section[hidden]{display:none}
+/* --- Cabecera de cada sección --- */
+.cab{display:flex;align-items:center;gap:16px;padding:clamp(20px,3vw,34px) 0 clamp(16px,2vw,24px)}
+.cab p{margin:6px 0 0;color:var(--sub);max-width:60ch}
+.medalla{flex:none;width:60px;height:60px;border-radius:18px;display:grid;place-items:center;background:var(--nogal2);color:var(--oro);font:36px/1 "Noto Sans Symbols 2","Segoe UI Symbol";box-shadow:inset 0 -3px 0 #0004}
+@media(max-width:520px){.medalla{width:48px;height:48px;font-size:28px;border-radius:14px}}
+/* --- Portada --- */
+.hero{background:radial-gradient(110% 120% at 10% 0%,#5a3923 0%,#2d1c12 45%,#1d120b 100%);color:var(--crema);margin:0 calc(-1*max(16px,3vw)) 30px;padding:clamp(28px,5vw,64px) max(16px,3vw)}
+.hero .in{max-width:1280px;margin:auto;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:clamp(24px,4vw,64px);align-items:center}
+@media(max-width:820px){.hero .in{grid-template-columns:minmax(0,1fr)}}
+.hero h1{color:#fff6e6;margin-bottom:16px;font-size:clamp(36px,5vw,58px)}
+.hero p{font-size:18px;color:#e8d8c2;margin:0 0 22px;max-width:34em}
+.hero .tablero{max-width:500px;box-shadow:0 30px 60px #0008,0 0 0 10px #4a2f1e,0 0 0 12px #6b4a30}
+.hero .estilos{display:none}
+.pie-hero{text-align:center;color:#cdb89d;margin-top:18px;font-size:14px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 20px}
+@media(max-width:560px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kpis div{background:#ffffff0d;border:1px solid #ffffff14;border-radius:14px;padding:12px 14px}
+.kpis b{display:block;font:400 clamp(24px,3vw,32px)/1.1 'DM Serif Display',Georgia,serif;color:#fff}
+.kpis span{font-size:13px;color:#d9c5ab}
+.seguir{background:#ffffff0d;border:1px solid #ffffff14;border-radius:16px;padding:14px 16px;display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
+.seguir div{flex:1 1 220px}
+.seguir small{display:block;color:#d9c5ab;font-size:13px}
+.seguir strong{color:#fff6e6}
+.secciones{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px}
+.sec{position:relative;overflow:hidden;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;align-items:start;text-align:left;padding:20px;font-weight:400;min-height:128px}
+.sec .ic{grid-row:span 3;width:54px;height:54px;border-radius:16px;display:grid;place-items:center;background:var(--nogal2);color:var(--oro);font:32px/1 "Noto Sans Symbols 2","Segoe UI Symbol"}
+.sec strong{font:400 20px/1.2 'DM Serif Display',Georgia,serif}
+.sec::after{content:attr(data-g);position:absolute;right:-10px;bottom:-34px;font:130px/1 "Noto Sans Symbols 2","Segoe UI Symbol";color:var(--ink);opacity:.05;pointer-events:none}
+/* --- Vistas con tablero --- */
+.vista{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(18px,3vw,36px);align-items:start}
+.vista>div:first-child{position:sticky;top:84px}
+@media(max-width:860px){.vista{grid-template-columns:minmax(0,1fr)}.vista>div:first-child{position:static}}
+.tablero{position:relative;width:100%;max-width:min(640px,calc(100vh - 170px));aspect-ratio:1;border-radius:6px;overflow:hidden;box-shadow:0 18px 40px #0004,0 0 0 8px var(--nogal2),0 0 0 10px light-dark(#6b4a30,#4a3020);touch-action:none;user-select:none;margin:10px auto}
+@media(max-width:860px){.tablero{max-width:100%}}
+.tablero svg{display:block;width:100%;height:100%}
+.cl{fill:var(--claro)}.os{fill:var(--oscuro)}.tcl{fill:var(--claro)}.tos{fill:var(--oscuro)}
+.veta{fill:url(#veta);pointer-events:none}
+.ult{fill:#f5e050;opacity:.42}.sel{fill:#2fb5ae;opacity:.4}.bien{fill:#1fa84f;opacity:.45}.malm{fill:#e03131;opacity:.45}
+.pista{fill:none;stroke:#0a7470;stroke-width:8}.jaque{fill:url(#jaque)}
+.anillo{fill:none;stroke:#000;stroke-opacity:.25;stroke-width:8}.punto{fill:#000;opacity:.22}
+.flecha{stroke:#0a7470;stroke-width:16;opacity:.75;stroke-linecap:round}.pf{fill:#0a7470}
+.pz{font-family:"Noto Sans Symbols 2","Segoe UI Symbol",sans-serif;font-size:86px;paint-order:stroke;stroke-linejoin:round;cursor:grab;filter:drop-shadow(0 3px 2px #0005)}
+.pz.w{fill:url(#marfil);stroke:#1b120c;stroke-width:5px}
+.pieza{filter:drop-shadow(0 3px 2px #0005)}
+.pz.b{fill:url(#ebano);stroke:#120b07;stroke-width:3px}
+.coord{font:600 19px Figtree,sans-serif}
+.promo{position:absolute;inset:0;background:#000a;display:none;place-items:center}
+.promo.si{display:grid}
+.promo div{display:flex;gap:8px;background:var(--panel);padding:10px;border-radius:14px}
+.promo button{font:46px/1 "Noto Sans Symbols 2","Segoe UI Symbol";width:66px;height:66px;padding:0}
+.promo .pw{color:#fff;background:#6d5f52}.promo .pb{color:#1b120c;background:var(--claro)}
+.estilos{display:flex;justify-content:center;gap:2px;margin-top:8px}
+.estilos button{min-height:40px;width:40px;padding:0;border:0;background:none;display:grid;place-items:center}
+.estilos button:hover{background:none}
+.estilos i{width:24px;height:24px;border-radius:50%;border:2px solid var(--line);display:block}
+.estilos button[aria-pressed=true]{background:none}.estilos button[aria-pressed=true] i{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
+.m-nogal{background:linear-gradient(135deg,#efd8b2 50%,#a8754f 50%)}.m-oceano{background:linear-gradient(135deg,#f6efe4 50%,#4f8fae 50%)}
+.m-torneo{background:linear-gradient(135deg,#eeeed2 50%,#769656 50%)}.m-marmol{background:linear-gradient(135deg,#e9e6e0 50%,#8f8a83 50%)}
+/* --- Panel lateral: una sola pieza con bloques --- */
+aside{display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:20px;box-shadow:var(--sombra);overflow:hidden}
+aside>.card{background:none;border:0;border-radius:0;box-shadow:none;border-top:1px solid var(--line);padding:18px 20px}
+aside>.card:first-child{border-top:0}
+aside>p{padding:12px 20px;margin:0;border-top:1px solid var(--line);background:var(--panel2)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;color:var(--ink);box-shadow:var(--sombra)}
+.estado{font-size:17px;font-weight:600;padding:12px 16px;border-radius:12px;background:var(--acc-suave);color:light-dark(#064e4b,#bff0ec)}
+.estado.ok{background:light-dark(#dcf3e3,#11301d);color:light-dark(#14532d,#b9f0cb)}
+.estado.mal{background:light-dark(#fbe1df,#3a1616);color:light-dark(#7f1d1d,#ffcaca)}
+.fila{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button,select,input[type=range]{font:600 15px Figtree,sans-serif;color:var(--ink)}
+button,select{min-height:44px;padding:8px 16px;border-radius:12px;border:1px solid var(--line);background:var(--panel);cursor:pointer;transition:background .15s,border-color .15s,transform .1s}
+select{font-size:16px}
+button:hover{border-color:var(--oscuro);background:var(--panel2)}
+button:active{transform:translateY(1px)}
+button.pri,button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+button.pri:hover{filter:brightness(1.08);background:var(--acc)}
+button.claro{background:var(--crema);color:var(--nogal);border-color:var(--crema)}
+button:disabled{opacity:.4;cursor:default}
+button[aria-label*="Jugada"],button[aria-label^="Al "]{min-width:52px;font-size:17px}
+input[type=range]{width:100%;accent-color:var(--acc);height:44px}
+.cifras{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center}
+.cifras b{display:block;font:400 clamp(26px,3vw,34px)/1.1 'DM Serif Display',Georgia,serif}
+.cifras span{font-size:13px;color:var(--sub)}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tags span{font-size:13px;font-weight:600;padding:4px 11px;border-radius:99px;background:var(--acc-suave);color:light-dark(#064e4b,#bff0ec)}
+.jugadas{display:flex;flex-wrap:wrap;gap:2px 3px;font-size:15px;max-height:200px;overflow:auto;align-items:center}
+.jugadas span,.jugadas .jg{padding:2px 7px;border-radius:7px;min-height:0;border:0;background:none;font:500 15px Figtree,sans-serif}
+.jugadas .jg:hover{background:var(--panel2)}
+.jugadas .n{color:var(--sub);padding-inline:4px 0}
+.jugadas .act{background:var(--acc);color:var(--acc-ink)}
+.nota{padding:12px 16px;background:var(--panel2);border-radius:12px;min-height:52px}
+.mat{font:22px/1.2 "Noto Sans Symbols 2","Segoe UI Symbol";min-height:28px;color:var(--sub);overflow-wrap:anywhere;max-width:640px;margin:auto}
+/* --- Listas de lecciones, aperturas y partidas --- */
+.lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.ap{text-align:left;display:grid;gap:6px;padding:16px;font-weight:400;align-content:start;border-radius:16px}
+.ap:hover{transform:translateY(-2px);border-color:var(--oscuro);background:var(--panel)}
+.ap strong{font:400 18px/1.2 'DM Serif Display',Georgia,serif}
+.ap.sel{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
+.estado-lec{justify-self:start;font-size:12px;font-weight:600;color:var(--sub);background:var(--panel2);padding:2px 10px;border-radius:99px}
+.hecha .estado-lec{color:#fff;background:var(--ok)}
+.barra{display:block;height:8px;border-radius:9px;background:var(--panel2);overflow:hidden}
+.barra i{display:block;height:100%;background:var(--acc);border-radius:9px}
+.barra i.flojo{background:var(--mal)}
+.grupo{margin:34px 0 14px;font:400 24px 'DM Serif Display',Georgia,serif;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.grupo .sub{font:500 14px Figtree,sans-serif}
+.barras{display:flex;align-items:flex-end;gap:3px;height:140px}
+.barras i{flex:1;background:var(--acc);border-radius:4px 4px 0 0;min-height:2px}
+.fila-barra{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr) 4.5em;gap:10px;align-items:center;font-size:14px;margin-bottom:10px}
+.fila-barra span:last-child{text-align:right;color:var(--sub)}
+@media(max-width:520px){.fila-barra{grid-template-columns:minmax(0,1fr) 4.5em}.fila-barra .barra{grid-column:1/-1;grid-row:2}}
+/* --- Libros --- */
+.libros{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.libro{display:grid;grid-template-columns:120px minmax(0,1fr);background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:var(--sombra)}
+.tapa{position:relative;overflow:hidden;color:#f3e2bd;padding:14px 12px;display:grid;align-content:end;gap:4px;min-height:180px;box-shadow:inset 6px 0 0 #0003,inset 8px 0 0 #ffffff14}
+.tapa h4{font-size:16px;line-height:1.15;color:#fff3d6;position:relative}.tapa span{font-size:13px;position:relative}
+.tapa .pieza-tapa{position:absolute;top:-6px;right:-8px;font:96px/1 "Noto Sans Symbols 2","Segoe UI Symbol";opacity:.18}
+.t0{background:linear-gradient(160deg,#0f817d,#07514f)}.t1{background:linear-gradient(160deg,#9c3233,#661c1d)}.t2{background:linear-gradient(160deg,#33497a,#1f2d4e)}.t3{background:linear-gradient(160deg,#6a4529,#3e2716)}
+.libro .txt{padding:16px 18px}
+/* --- Pie --- */
+footer{background:var(--nogal);color:#cdb89d;font-size:14px}
+footer .in{max-width:1280px;margin:auto;padding:22px max(16px,3vw);display:flex;flex-wrap:wrap;gap:8px 26px;justify-content:space-between}
+footer p{margin:0}
+.vista.dos>div:first-child{position:static}
+@media(min-width:861px) and (max-width:1023px){.vista:not(.dos){grid-template-columns:minmax(0,1fr) 320px}}
+@media(max-width:600px){.cab{padding:12px 0 8px}.cab h1{font-size:24px}.cab p{display:none}.medalla{width:40px;height:40px;font-size:24px;border-radius:12px}}
+/* --- Computadora: menú lateral y tablero protagonista --- */
+@media(min-width:1024px){
+  :root{--lateral:220px;--ancho-panel:400px}
+  html{scroll-padding-top:20px}
+  body{display:block}
+  header{position:fixed;inset:0 auto 0 0;width:var(--lateral);box-shadow:2px 0 0 #0003;overflow-y:auto}
+  header .in{flex-direction:column;align-items:stretch;flex-wrap:nowrap;min-height:100%;padding:18px 12px;gap:20px;max-width:none}
+  .marca{padding:4px 8px;font-size:19px}
+  nav{flex:0 0 auto;flex-direction:column;overflow:visible;margin:0;gap:2px}
+  nav a{border-radius:10px;padding:10px 12px;font-size:16px;gap:12px}
+  nav a i{width:26px;text-align:center;font-size:23px}
+  .son{margin-top:auto;justify-content:center;border-radius:10px}
+  main,footer{margin-left:var(--lateral)}
+  main{max-width:none;width:auto;padding:0 32px 48px}
+  .cab{padding:18px 0 14px;gap:12px}
+  .cab h1{font-size:28px}
+  .cab p{font-size:14px;margin-top:2px}
+  .medalla{width:44px;height:44px;font-size:27px;border-radius:12px}
+  /* El tablero ocupa todo el alto disponible; el panel queda al costado con ancho fijo */
+  .vista{--tab:min(calc(100vh - var(--arriba,120px)),calc(100vw - var(--lateral) - var(--ancho-panel) - 96px));grid-template-columns:var(--tab) minmax(300px,var(--ancho-panel));justify-content:center;gap:28px}
+  #v-jugar .vista{--arriba:262px}
+  .vista>div:first-child{top:16px}
+  .vista .tablero{max-width:none;margin:8px 0}
+  .vista .mat{max-width:none}
+  .vista.dos{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .hero{margin:0 -32px 30px;padding:clamp(28px,4vw,56px) 32px}
+  .hero .in{grid-template-columns:minmax(0,1fr) minmax(0,auto)}
+  .hero .tablero{width:min(600px,calc(100vh - 150px),calc(100vw - var(--lateral) - 520px));max-width:none}
+}
+/* --- Reloj, revisión, análisis, coordenadas, objetivo diario --- */
+.lado{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.lado .mat{margin:0;flex:1}
+.practica{font-size:14px;font-weight:600;padding:8px 12px;border-radius:10px;background:var(--panel2);margin-top:10px}
+.an-tab{display:grid;grid-template-columns:24px minmax(0,1fr);gap:10px;align-items:start}
+.evalbar{position:relative;border-radius:6px;overflow:hidden;background:#3a3a3a;margin-top:8px;height:300px}
+.evalbar i{position:absolute;left:0;right:0;bottom:0;height:50%;background:#f1efe9;transition:height .35s}
+.evalbar.giro i{top:0;bottom:auto}
+.evalbar span{position:absolute;left:0;right:0;font:700 9px/1 Figtree,sans-serif;text-align:center;letter-spacing:-.02em}
+.evalbar span.bl{bottom:5px;color:#222}.evalbar span.ng{top:5px;color:#eee}
+.evalbar.giro span.bl{bottom:auto;top:5px}.evalbar.giro span.ng{top:auto;bottom:5px}
+.nav-jug{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.nav-jug button{font-size:20px;padding:6px}
+.jugadas button{min-height:0;padding:2px 7px;border-radius:7px;border:0;background:none;font:500 15px Figtree,sans-serif;color:inherit}
+.jugadas button:hover{background:var(--panel2)}
+.jugadas button.act{background:var(--acc);color:var(--acc-ink)}
+.cl-imprecision{color:light-dark(#9a6a00,#f2c04f)!important}.cl-error{color:light-dark(#c2560c,#ff9f5a)!important}.cl-grave{color:light-dark(#c01f1f,#ff7b7b)!important;font-weight:700!important}
+.jugadas button.act.cl-imprecision,.jugadas button.act.cl-error,.jugadas button.act.cl-grave{color:var(--acc-ink)!important}
+.variante{flex-basis:100%;margin-top:8px;padding:8px;border-radius:10px;background:var(--panel2);font-size:14px}
+.resumen-tabla{width:100%;border-collapse:collapse;font-size:15px}
+.resumen-tabla th,.resumen-tabla td{padding:7px 6px;text-align:center;border-bottom:1px solid var(--line)}
+.resumen-tabla th[scope=row]{text-align:left;font-weight:500;color:var(--sub)}
+.resumen-tabla tr:nth-child(2) td{font:400 22px 'DM Serif Display',Georgia,serif}
+textarea{width:100%;min-height:110px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:inherit;font:14px/1.4 ui-monospace,Consolas,monospace;resize:vertical}
+input[type=text]{min-height:44px;padding:8px 12px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:inherit;font-size:16px;width:100%}
+.objetivo{font:400 clamp(54px,8vw,84px)/1 'DM Serif Display',Georgia,serif;text-align:center;padding:10px 0;letter-spacing:.02em}
+.rush{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center;margin:12px 0}
+.rush b{display:block;font:400 28px/1.1 'DM Serif Display',Georgia,serif;font-variant-numeric:tabular-nums}
+.rush span{font-size:13px;color:var(--sub)}
+.meta{display:grid;gap:6px;margin-top:14px;padding:12px 14px;border-radius:14px;background:#ffffff14}
+.meta small{opacity:.8}
+.meta .barra{background:#ffffff26}
+.calendario{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin-top:10px;max-width:400px}
+.calendario b{font:600 12px Figtree,sans-serif;color:var(--sub);text-align:center}
+.calendario span{aspect-ratio:1;border-radius:8px;background:var(--panel2);display:grid;place-items:center;font-size:13px;color:var(--sub)}
+.calendario span.algo{background:var(--acc-suave);color:inherit}
+.calendario span.cumplido{background:var(--acc);color:var(--acc-ink);font-weight:700}
+.calendario span.hoy{box-shadow:inset 0 0 0 2px var(--oro)}
+.calendario span.vacio{background:none}
+/* ===== Rediseño: un estudio de ajedrez de noche. Nogal, latón, marfil y ébano ===== */
+:root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark;
+--bg:#15100c;--panel:#221912;--panel2:#2c2119;--ink:#f2e7d3;--sub:#b4a08a;--line:#3b2d22;--nogal:#1a130e;--nogal2:#33251b;--crema:#f2e7d3;
+--acc:#d9a84e;--acc-ink:#1d140a;--acc-suave:#33271a;--oro:#d9a84e;--ok:#7fd3a0;--mal:#f08a78;
+--sombra:inset 0 1px 0 #ffffff0b,0 22px 44px #00000070}
+body{background:radial-gradient(1100px 620px at 68% -8%,#2b1e15 0%,transparent 70%),#15100c;font-feature-settings:"tnum" 0}
+h1,h2,h3,h4{font-family:'DM Serif Display',Georgia,serif;font-weight:400;letter-spacing:0}
+h3{font-size:21px}
+.kicker{color:var(--oro)}
+/* Menú: listón de nogal */
+header{background:linear-gradient(180deg,#1d150f,#140e0a);box-shadow:none;border-bottom:1px solid #33251b}
+.marca{font-weight:400}
+nav a{font-weight:500;opacity:.78;border-radius:10px}
+nav a:hover{background:#ffffff0d}
+nav a[aria-current=page]{background:#33251b;color:#fbefd8;box-shadow:inset 0 0 0 1px #5a4330}
+nav a[aria-current=page] i{color:var(--oro)}
+.son{border-radius:10px;background:#ffffff08;border-color:#3b2d22}
+@media(min-width:1024px){header{border-bottom:0;border-right:1px solid #33251b;box-shadow:none}
+ nav a[aria-current=page]{box-shadow:inset 3px 0 0 var(--oro),inset 0 0 0 1px #5a4330}}
+/* Encabezados de sección */
+.medalla{background:none;border:1px solid #6a5034;border-radius:50%;box-shadow:none;color:var(--oro)}
+.cab h1{font-weight:400}
+/* Paneles de madera lacada */
+aside,.card{background:linear-gradient(180deg,#261c14,#1f1710);border-color:#3b2d22;box-shadow:var(--sombra)}
+aside>.card{background:none;box-shadow:none;border-top-color:#33261c}
+aside>p{background:#1a130e}
+.estado{background:#2e2318;color:#f6dfb2;border:1px solid #4a3824}
+.estado.ok{background:#16291e;color:#c3ecd1;border-color:#2b5a3d}
+.estado.mal{background:#33170f;color:#ffd0c4;border-color:#6b2e22}
+.nota{background:#1a130e;border:1px solid #33261c}
+/* Botones: secundarios de madera, principal de latón */
+button,select{background:#2a1f17;border-color:#46352a;color:var(--ink);border-radius:10px}
+button:hover{background:#33261c;border-color:#7a5c3c}
+button.pri{background:linear-gradient(180deg,#e7bc65,#c99238);border-color:#a87a2c;color:#1d140a;box-shadow:inset 0 1px 0 #fff5,0 2px 0 #00000055}
+button.pri:hover{filter:brightness(1.06);background:linear-gradient(180deg,#e7bc65,#c99238)}
+button[aria-pressed=true]:not(.pri){background:#3a2b1b;border-color:var(--oro);color:#f8e2b4;box-shadow:inset 0 0 0 1px var(--oro)}
+button.son[aria-pressed]{background:#ffffff08;border-color:#3b2d22;color:var(--crema);box-shadow:none}
+button.claro{background:#f2e7d3;color:#1d140a;border-color:#f2e7d3}
+select,input[type=text],textarea{background:#1a130e;border-color:#46352a}
+input[type=range]{accent-color:var(--oro)}
+.barra{background:#33261c}.barra i{background:linear-gradient(90deg,#c99238,#e7bc65)}
+.jugadas .act,.jugadas button.act{background:var(--oro);color:#1d140a}
+.tags span{background:#33271a;color:#f3d9a6}
+.cifras b,.kpis b,.rush b{font-weight:400;font-variant-numeric:tabular-nums}
+/* El tablero: marco de nogal con filete de latón */
+.tablero{border-radius:3px;box-shadow:0 0 0 2px #b88a4a66,0 0 0 13px #2a1b11,0 0 0 14px #5b3f2a,0 30px 60px #000000a0,0 8px 18px #00000080;margin:18px auto}
+@media(min-width:1024px){.vista .tablero{margin:18px 0}}
+.sombra-pz{fill:#000;opacity:.3}
+.pg{cursor:grab;transform-box:fill-box;transform-origin:50% 80%}
+.pg[data-alzada]{transform:scale(1.12)}
+.pg[data-alzada] .sombra-pz{opacity:.18}
+.pieza{filter:none}
+.sel{fill:#e9c46a;opacity:.5}.ult{fill:#f0d36a;opacity:.38}
+.pista{stroke:#e9c46a}
+.estilos i{border-color:#46352a}
+.promo div{background:#221912;border:1px solid #46352a}
+.promo button{background:#2a1f17}
+/* Portada */
+.hero{background:radial-gradient(90% 120% at 85% 10%,#4a3020 0%,#24170f 50%,#16100b 100%);border-bottom:1px solid #33251b}
+.hero h1{color:#fbf0dc;font-weight:400;font-size:clamp(40px,5.4vw,64px)}
+.hero .tablero{box-shadow:0 0 0 2px #b88a4a66,0 0 0 13px #2a1b11,0 0 0 14px #5b3f2a,0 40px 80px #000000b0}
+.kpis div,.seguir,.meta{background:#ffffff08;border:1px solid #ffffff12}
+.sec::after{display:none}
+.sec .ic{background:none;border:1px solid #6a5034;border-radius:50%}
+.sec strong{font-weight:400;font-size:22px}
+.sec:hover{border-color:#7a5c3c}
+.ap strong{font-weight:400}
+.evalbar{background:#2a1f17;box-shadow:inset 0 0 0 1px #46352a}
+.calendario span{background:#2a1f17}.calendario span.algo{background:#4a3820}.calendario span.cumplido{background:var(--oro);color:#1d140a}
+/* Filas de jugador y reloj */
+.jugador{display:flex;align-items:center;gap:12px;padding:6px 0}
+.avatar{flex:none;width:42px;height:42px;border-radius:10px;background:linear-gradient(180deg,#33261c,#241a13);border:1px solid #46352a;display:grid;place-items:center}
+.avatar svg{width:36px;height:36px}
+.quien{flex:1;display:grid;gap:1px;line-height:1.2}
+.quien strong{font-weight:600;font-size:15px}
+.quien .mat{font-size:17px;min-height:20px;margin:0;line-height:1.1}
+.reloj{position:relative;overflow:hidden;flex:none;display:flex;align-items:center;justify-content:flex-end;gap:10px;min-width:8.2em;padding:8px 14px 10px;border-radius:10px;background:#1a130e;border:1px solid #33261c;color:#8f7d69;transition:background .2s,color .2s}
+.reloj b{font:700 30px/1 Figtree,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:.01em}
+.reloj .aguja{width:16px;height:16px;border-radius:50%;border:2px solid currentColor;position:relative;opacity:0;flex:none}
+.reloj .aguja::after{content:"";position:absolute;left:50%;top:1px;width:2px;height:6px;margin-left:-1px;border-radius:1px;background:currentColor;transform-origin:50% 5px}
+.reloj.corre .aguja{opacity:1}
+.reloj.corre .aguja::after{animation:aguja 1s steps(8) infinite}
+@keyframes aguja{to{transform:rotate(360deg)}}
+.reloj .resto{position:absolute;left:0;right:0;bottom:0;height:3px;background:#ffffff0d}
+.reloj .resto i{display:block;height:100%;background:currentColor;opacity:.55;transition:width .3s linear}
+.reloj.corre{background:#f2e7d3;border-color:#f2e7d3;color:#1d140a;box-shadow:0 6px 18px #00000060}
+.reloj.poco{color:#f08a78}
+.reloj.poco.corre{background:#f08a78;border-color:#f08a78;color:#1d140a}
+.reloj.caido{background:#6b2e22;border-color:#8a3a2b;color:#ffd0c4}
+@media(prefers-reduced-motion:reduce){.reloj.corre .aguja::after{animation:none}}
+@media(max-width:520px){.reloj{min-width:6.6em;padding:6px 10px 8px}.reloj b{font-size:24px}.avatar{width:36px;height:36px}.avatar svg{width:30px;height:30px}}
+.ritmos{display:grid;gap:8px}
+.ritmo{display:grid;grid-template-columns:4.4em minmax(0,1fr);gap:8px;align-items:center}
+.ritmo>span{font-size:14px;color:var(--sub)}
+.ritmo>div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.ritmos button{padding:6px 2px;font:700 16px Figtree,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ritmos button small{font-weight:500;font-size:13px;opacity:.75;margin-left:2px}
+@media(max-width:520px){.ritmo{grid-template-columns:minmax(0,1fr);gap:4px}.ritmos{gap:10px}.ritmos button{font-size:15px}}
+/* PC y panel de juego */
+.jugadas.tabla{display:grid;grid-template-columns:3em minmax(0,1fr) minmax(0,1fr);gap:2px 6px;align-items:center;align-content:start;font-size:15px}
+.jugadas.tabla .n{padding:5px 0 5px 4px}
+.jugadas.tabla>span:not(.n),.jugadas.tabla>button{padding:5px 8px;text-align:left;border-radius:6px;justify-self:stretch}
+.jugadas.tabla .sub,.jugadas.tabla .variante{grid-column:1/-1}
+.jugadas .vacia{color:var(--sub)}
+.cab-jug{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.cab-jug h3{margin:0}
+.acciones{display:grid;gap:10px}
+.herr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.herr button{padding:8px 4px}
+.ajustes summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;min-height:44px;font:400 21px 'DM Serif Display',Georgia,serif}
+.ajustes summary::-webkit-details-marker{display:none}
+.ajustes summary small{flex:1;text-align:right;font:500 14px Figtree,sans-serif;color:var(--sub)}
+.ajustes summary::after{content:"";width:9px;height:9px;border-right:2px solid var(--oro);border-bottom:2px solid var(--oro);transform:rotate(45deg);margin:-4px 4px 0;transition:transform .2s}
+.ajustes[open] summary::after{transform:rotate(-135deg);margin-top:4px}
+.ajustes[open] summary{margin-bottom:12px}
+@media(min-width:1024px){
+ :root{--ancho-panel:clamp(380px,26vw,500px)}
+ .secciones{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #v-jugar aside{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto;scrollbar-width:thin}
+ .jug-card{display:flex;flex-direction:column;min-height:220px}
+ .jug-card .jugadas{flex:1;max-height:none;min-height:150px;overflow:auto}
+ #v-jugar aside:has(.ajustes:not([open])) .jug-card{flex:1}
+ #v-jugar aside{min-height:min(calc(100vh - 140px),760px)}
+ #le-texto{font-size:18px!important;line-height:1.6}
+}
+@media(min-width:1280px){.secciones{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(min-width:1440px){aside{font-size:16px}aside .sub{font-size:15px}.jugadas.tabla{font-size:16px}}
+/* Celular: barra de secciones abajo, tablero de borde a borde */
+nav a{order:var(--o)}
+.n-hoja{display:contents}
+.n-mas{display:none}
+.solo-tactil{display:none}
+@media(pointer:coarse){.solo-raton{display:none}.solo-tactil{display:inline}}
+@media(max-width:700px){
+ header{position:static}
+ header .in{padding:6px 14px;flex-wrap:nowrap}
+ .marca{font-size:19px}
+ nav{position:fixed;left:0;right:0;bottom:0;z-index:30;order:0;margin:0;overflow:visible;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;padding:5px 6px calc(5px + env(safe-area-inset-bottom));background:#150f0bf2;border-top:1px solid #3a2a1e;box-shadow:0 -10px 30px #0007;-webkit-mask-image:none;mask-image:none}
+ nav a,.n-mas{flex-direction:column;justify-content:center;gap:3px;min-height:56px;padding:4px 2px;font:600 11.5px Figtree,sans-serif;border-radius:12px;opacity:.75;color:var(--crema);background:none;border:0;box-shadow:none;display:flex;align-items:center;text-align:center;line-height:1.1}
+ nav a i,.n-mas i{font-size:23px;font-style:normal;line-height:1;width:auto;height:24px;display:grid;place-items:center}
+ nav>a[aria-current=page],.n-mas.actual,.n-mas[aria-expanded=true]{opacity:1;background:#33251b;color:#fbefd8;box-shadow:inset 0 0 0 1px #5a4330}
+ nav>a[aria-current=page] i,.n-mas.actual i{color:var(--oro)}
+ .n-mas{order:99;cursor:pointer}
+ .n-hoja{display:none;position:fixed;left:10px;right:10px;bottom:calc(76px + env(safe-area-inset-bottom));grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:12px;border-radius:18px;background:#221912;border:1px solid #4a3627;box-shadow:0 0 0 100vmax #000a,0 20px 40px #000}
+ nav.abierta .n-hoja{display:grid;animation:hoja .18s ease-out}
+ .n-hoja a{min-height:76px;font-size:13px;opacity:.9;background:#2b2017;border-radius:12px}
+ .n-hoja a i{font-size:27px;height:30px}
+ .n-hoja a[aria-current=page]{background:#33251b;box-shadow:inset 0 0 0 1px var(--oro);opacity:1}
+ main{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+ footer{padding-bottom:calc(74px + env(safe-area-inset-bottom))}
+ .vista .tablero{width:calc(100% + 20px);max-width:none;margin:12px -10px 10px;box-shadow:0 0 0 2px #b88a4a66,0 0 0 5px #2a1b11,0 0 0 6px #5b3f2a,0 16px 34px #000a}
+ .jugador{padding-inline:2px}
+ #v-jugar aside{display:flex;flex-direction:column}
+ #v-jugar aside .acciones{order:-1}
+ #v-jugar aside>.card:first-child{order:-2}
+ #v-puzzles aside{display:flex;flex-direction:column}
+ #v-puzzles aside>.card:first-child{order:-2}
+ #pz-botones{order:-1}
+ .estilos{margin-top:2px}
+}
+@keyframes hoja{from{opacity:0;transform:translateY(10px)}}
+@media(prefers-reduced-motion:reduce){nav.abierta .n-hoja{animation:none}}
+@media(max-width:860px){#v-coordenadas aside{order:-1}}
+#v-jugar .vista>div:first-child{display:flex;flex-direction:column}#j-tab{display:contents}#j-tab .estilos{order:9}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <pattern id="veta" width="200" height="60" patternUnits="userSpaceOnUse"><path d="M0 20 Q50 8 100 20 T200 20 M0 45 Q50 35 100 45 T200 45" fill="none" stroke="#000" stroke-opacity=".06" stroke-width="3"/></pattern>
+  <linearGradient id="marfil" x1="0" y1="0" x2=".85" y2="1"><stop offset="0" stop-color="#fffdf7"/><stop offset=".5" stop-color="#f1e3c6"/><stop offset="1" stop-color="#c7a979"/></linearGradient>
+  <linearGradient id="ebano" x1="0" y1="0" x2=".85" y2="1"><stop offset="0" stop-color="#93745b"/><stop offset=".45" stop-color="#3a281c"/><stop offset="1" stop-color="#110b07"/></linearGradient>
+  <radialGradient id="jaque"><stop offset="0" stop-color="#ff2a2a" stop-opacity=".95"/><stop offset=".6" stop-color="#e03131" stop-opacity=".5"/><stop offset="1" stop-color="#e03131" stop-opacity="0"/></radialGradient>
+
+  <!-- Piezas "cburnett" de Colin M.L. Burnett (GPLv2+), las mismas que usa Lichess -->
+  <symbol id="pz-bB" viewBox="0 0 45 45"><g fill="none" fill-rule="evenodd" stroke="#0b0704" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><g fill="url(#ebano)" stroke-linecap="butt"><path d="M9 36c3.4-1 10.1.4 13.5-2 3.4 2.4 10.1 1 13.5 2 0 0 1.6.5 3 2-.7 1-1.6 1-3 .5-3.4-1-10.1.5-13.5-1-3.4 1.5-10.1 0-13.5 1-1.4.5-2.3.5-3-.5 1.4-2 3-2 3-2z"/><path d="M15 32c2.5 2.5 12.5 2.5 15 0 .5-1.5 0-2 0-2 0-2.5-2.5-4-2.5-4 5.5-1.5 6-11.5-5-15.5-11 4-10.5 14-5 15.5 0 0-2.5 1.5-2.5 4 0 0-.5.5 0 2z"/><path d="M25 8a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0z"/></g><path stroke="#e2cba5" stroke-linejoin="miter" d="M17.5 26h10M15 30h15m-7.5-14.5v5M20 18h5"/></g></symbol>
+  <symbol id="pz-bK" viewBox="0 0 45 45"><g fill="none" fill-rule="evenodd" stroke="#0b0704" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><path stroke-linejoin="miter" d="M22.5 11.6V6"/><path fill="url(#ebano)" stroke-linecap="butt" stroke-linejoin="miter" d="M22.5 25s4.5-7.5 3-10.5c0 0-1-2.5-3-2.5s-3 2.5-3 2.5c-1.5 3 3 10.5 3 10.5"/><path fill="url(#ebano)" d="M11.5 37a22.3 22.3 0 0 0 21 0v-7s9-4.5 6-10.5c-4-6.5-13.5-3.5-16 4V27v-3.5c-3.5-7.5-13-10.5-16-4-3 6 5 10 5 10z"/><path stroke-linejoin="miter" d="M20 8h5"/><path stroke="#e2cba5" d="M32 29.5s8.5-4 6-9.7C34.1 14 25 18 22.5 24.6v2.1-2.1C20 18 9.9 14 7 19.9c-2.5 5.6 4.8 9 4.8 9"/><path stroke="#e2cba5" d="M11.5 30c5.5-3 15.5-3 21 0m-21 3.5c5.5-3 15.5-3 21 0m-21 3.5c5.5-3 15.5-3 21 0"/></g></symbol>
+  <symbol id="pz-bN" viewBox="0 0 45 45"><g fill="none" fill-rule="evenodd" stroke="#0b0704" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><path fill="url(#ebano)" d="M22 10c10.5 1 16.5 8 16 29H15c0-9 10-6.5 8-21"/><path fill="url(#ebano)" d="M24 18c.38 2.91-5.55 7.37-8 9-3 2-2.82 4.34-5 4-1.04-.94 1.41-3.04 0-3-1 0 .19 1.23-1 2-1 0-4 1-4-4 0-2 6-12 6-12s1.89-1.9 2-3.5c-.73-1-.5-2-.5-3 1-1 3 2.5 3 2.5h2s.78-2 2.5-3c1 0 1 3 1 3"/><path fill="#e2cba5" stroke="#e2cba5" d="M9.5 25.5a.5.5 0 1 1-1 0 .5.5 0 1 1 1 0m5.43-9.75a.5 1.5 30 1 1-.86-.5.5 1.5 30 1 1 .86.5"/><path fill="#e2cba5" stroke="none" d="m24.55 10.4-.45 1.45.5.15c3.15 1 5.65 2.49 7.9 6.75S35.75 29.06 35.25 39l-.05.5h2.25l.05-.5c.5-10.06-.88-16.85-3.25-21.34s-5.79-6.64-9.19-7.16z"/></g></symbol>
+  <symbol id="pz-bP" viewBox="0 0 45 45"><path stroke="#0b0704" stroke-linecap="round" stroke-width="1.5" d="M22.5 9a4 4 0 0 0-3.22 6.38 6.48 6.48 0 0 0-.87 10.65c-3 1.06-7.41 5.55-7.41 13.47h23c0-7.92-4.41-12.41-7.41-13.47a6.46 6.46 0 0 0-.87-10.65A4.01 4.01 0 0 0 22.5 9z"/></symbol>
+  <symbol id="pz-bQ" viewBox="0 0 45 45"><g fill-rule="evenodd" stroke="#0b0704" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><g stroke="none"><circle cx="6" cy="12" r="2.75"/><circle cx="14" cy="9" r="2.75"/><circle cx="22.5" cy="8" r="2.75"/><circle cx="31" cy="9" r="2.75"/><circle cx="39" cy="12" r="2.75"/></g><path stroke-linecap="butt" d="M9 26c8.5-1.5 21-1.5 27 0l2.5-12.5L31 25l-.3-14.1-5.2 13.6-3-14.5-3 14.5-5.2-13.6L14 25 6.5 13.5z"/><path stroke-linecap="butt" d="M9 26c0 2 1.5 2 2.5 4 1 1.5 1 1 .5 3.5-1.5 1-1.5 2.5-1.5 2.5-1.5 1.5.5 2.5.5 2.5 6.5 1 16.5 1 23 0 0 0 1.5-1 0-2.5 0 0 .5-1.5-1-2.5-.5-2.5-.5-2 .5-3.5 1-2 2.5-2 2.5-4-8.5-1.5-18.5-1.5-27 0z"/><path fill="none" stroke-linecap="butt" d="M11 38.5a35 35 1 0 0 23 0"/><path fill="none" stroke="#e2cba5" d="M11 29a35 35 1 0 1 23 0m-21.5 2.5h20m-21 3a35 35 1 0 0 22 0m-23 3a35 35 1 0 0 24 0"/></g></symbol>
+  <symbol id="pz-bR" viewBox="0 0 45 45"><g fill-rule="evenodd" stroke="#0b0704" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><path stroke-linecap="butt" d="M9 39h27v-3H9zm3.5-7 1.5-2.5h17l1.5 2.5zm-.5 4v-4h21v4z"/><path stroke-linecap="butt" stroke-linejoin="miter" d="M14 29.5v-13h17v13z"/><path stroke-linecap="butt" d="M14 16.5 11 14h23l-3 2.5zM11 14V9h4v2h5V9h5v2h5V9h4v5z"/><path fill="none" stroke="#e2cba5" stroke-linejoin="miter" stroke-width="1" d="M12 35.5h21m-20-4h19m-18-2h17m-17-13h17M11 14h23"/></g></symbol>
+  <symbol id="pz-wB" viewBox="0 0 45 45"><g fill="none" fill-rule="evenodd" stroke="#3a2716" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><g fill="url(#marfil)" stroke-linecap="butt"><path d="M9 36c3.39-.97 10.11.43 13.5-2 3.39 2.43 10.11 1.03 13.5 2 0 0 1.65.54 3 2-.68.97-1.65.99-3 .5-3.39-.97-10.11.46-13.5-1-3.39 1.46-10.11.03-13.5 1-1.35.49-2.32.47-3-.5 1.35-1.94 3-2 3-2z"/><path d="M15 32c2.5 2.5 12.5 2.5 15 0 .5-1.5 0-2 0-2 0-2.5-2.5-4-2.5-4 5.5-1.5 6-11.5-5-15.5-11 4-10.5 14-5 15.5 0 0-2.5 1.5-2.5 4 0 0-.5.5 0 2z"/><path d="M25 8a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0z"/></g><path stroke-linejoin="miter" d="M17.5 26h10M15 30h15m-7.5-14.5v5M20 18h5"/></g></symbol>
+  <symbol id="pz-wK" viewBox="0 0 45 45"><g fill="none" fill-rule="evenodd" stroke="#3a2716" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><path stroke-linejoin="miter" d="M22.5 11.63V6M20 8h5"/><path fill="url(#marfil)" stroke-linecap="butt" stroke-linejoin="miter" d="M22.5 25s4.5-7.5 3-10.5c0 0-1-2.5-3-2.5s-3 2.5-3 2.5c-1.5 3 3 10.5 3 10.5"/><path fill="url(#marfil)" d="M11.5 37c5.5 3.5 15.5 3.5 21 0v-7s9-4.5 6-10.5c-4-6.5-13.5-3.5-16 4V27v-3.5c-3.5-7.5-13-10.5-16-4-3 6 5 10 5 10z"/><path d="M11.5 30c5.5-3 15.5-3 21 0m-21 3.5c5.5-3 15.5-3 21 0m-21 3.5c5.5-3 15.5-3 21 0"/></g></symbol>
+  <symbol id="pz-wN" viewBox="0 0 45 45"><g fill="none" fill-rule="evenodd" stroke="#3a2716" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><path fill="url(#marfil)" d="M22 10c10.5 1 16.5 8 16 29H15c0-9 10-6.5 8-21"/><path fill="url(#marfil)" d="M24 18c.38 2.91-5.55 7.37-8 9-3 2-2.82 4.34-5 4-1.042-.94 1.41-3.04 0-3-1 0 .19 1.23-1 2-1 0-4.003 1-4-4 0-2 6-12 6-12s1.89-1.9 2-3.5c-.73-.994-.5-2-.5-3 1-1 3 2.5 3 2.5h2s.78-1.992 2.5-3c1 0 1 3 1 3"/><path fill="#3a2716" d="M9.5 25.5a.5.5 0 1 1-1 0 .5.5 0 1 1 1 0m5.433-9.75a.5 1.5 30 1 1-.866-.5.5 1.5 30 1 1 .866.5"/></g></symbol>
+  <symbol id="pz-wP" viewBox="0 0 45 45"><path fill="url(#marfil)" stroke="#3a2716" stroke-linecap="round" stroke-width="1.5" d="M22.5 9c-2.21 0-4 1.79-4 4 0 .89.29 1.71.78 2.38C17.33 16.5 16 18.59 16 21c0 2.03.94 3.84 2.41 5.03-3 1.06-7.41 5.55-7.41 13.47h23c0-7.92-4.41-12.41-7.41-13.47 1.47-1.19 2.41-3 2.41-5.03 0-2.41-1.33-4.5-3.28-5.62.49-.67.78-1.49.78-2.38 0-2.21-1.79-4-4-4z"/></symbol>
+  <symbol id="pz-wQ" viewBox="0 0 45 45"><g fill="url(#marfil)" fill-rule="evenodd" stroke="#3a2716" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><path d="M8 12a2 2 0 1 1-4 0 2 2 0 1 1 4 0m16.5-4.5a2 2 0 1 1-4 0 2 2 0 1 1 4 0M41 12a2 2 0 1 1-4 0 2 2 0 1 1 4 0M16 8.5a2 2 0 1 1-4 0 2 2 0 1 1 4 0M33 9a2 2 0 1 1-4 0 2 2 0 1 1 4 0"/><path stroke-linecap="butt" d="M9 26c8.5-1.5 21-1.5 27 0l2-12-7 11V11l-5.5 13.5-3-15-3 15-5.5-14V25L7 14z"/><path stroke-linecap="butt" d="M9 26c0 2 1.5 2 2.5 4 1 1.5 1 1 .5 3.5-1.5 1-1.5 2.5-1.5 2.5-1.5 1.5.5 2.5.5 2.5 6.5 1 16.5 1 23 0 0 0 1.5-1 0-2.5 0 0 .5-1.5-1-2.5-.5-2.5-.5-2 .5-3.5 1-2 2.5-2 2.5-4-8.5-1.5-18.5-1.5-27 0z"/><path fill="none" d="M11.5 30c3.5-1 18.5-1 22 0M12 33.5c6-1 15-1 21 0"/></g></symbol>
+  <symbol id="pz-wR" viewBox="0 0 45 45"><g fill="url(#marfil)" fill-rule="evenodd" stroke="#3a2716" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><path stroke-linecap="butt" d="M9 39h27v-3H9zm3-3v-4h21v4zm-1-22V9h4v2h5V9h5v2h5V9h4v5"/><path d="m34 14-3 3H14l-3-3"/><path stroke-linecap="butt" stroke-linejoin="miter" d="M31 17v12.5H14V17"/><path d="m31 29.5 1.5 2.5h-20l1.5-2.5"/><path fill="none" stroke-linejoin="miter" d="M11 14h23"/></g></symbol>
+</defs></svg>
+<header><div class="in">
+  <a class="marca" href="#inicio"><span aria-hidden="true">♞</span><span>Mi escuela de ajedrez</span></a>
+  <nav aria-label="Secciones" id="nav">
+    <a href="#inicio" id="n-inicio" style="--o:1"><i aria-hidden="true">♔</i>Inicio</a>
+    <a href="#jugar" id="n-jugar" style="--o:2"><i aria-hidden="true">♚</i>Jugar</a>
+    <a href="#puzzles" id="n-puzzles" style="--o:4"><i aria-hidden="true">♞</i>Puzzles</a>
+    <a href="#lecciones" id="n-lecciones" style="--o:6"><i aria-hidden="true">♝</i>Lecciones</a>
+    <button type="button" id="n-mas" class="n-mas" aria-expanded="false" aria-controls="n-hoja"><i aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><circle cx="5" cy="12" r="2.2" fill="currentColor"/><circle cx="12" cy="12" r="2.2" fill="currentColor"/><circle cx="19" cy="12" r="2.2" fill="currentColor"/></svg></i>Más</button>
+    <div class="n-hoja" id="n-hoja">
+      <a href="#analizar" id="n-analizar" style="--o:3"><i aria-hidden="true">♘</i>Analizar</a>
+      <a href="#coordenadas" id="n-coordenadas" style="--o:5"><i aria-hidden="true">♙&#xFE0E;</i>Coordenadas</a>
+      <a href="#aperturas" id="n-aperturas" style="--o:7"><i aria-hidden="true">♜</i>Aperturas</a>
+      <a href="#partidas" id="n-partidas" style="--o:8"><i aria-hidden="true">♛</i>Partidas famosas</a>
+      <a href="#libros" id="n-libros" style="--o:9"><i aria-hidden="true">♗</i>Libros</a>
+      <a href="#progreso" id="n-progreso" style="--o:10"><i aria-hidden="true">♖</i>Mi progreso</a>
+    </div>
+  </nav>
+  <button type="button" id="sonido" class="son" aria-pressed="true" title="Activar o silenciar el sonido de las jugadas"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path class="ondas" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="tachado" d="M16 9l6 6M22 9l-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Sonido</span></button>
+</div></header>
+
+<main>
+  <!-- ================= INICIO ================= -->
+  <section id="v-inicio">
+    <div class="hero"><div class="in">
+      <div>
+        <h1>Aprende ajedrez a tu ritmo, gratis</h1>
+        <p>Juega contra el bot, resuelve puzzles, estudia aperturas y sigue un curso completo: táctica, mates, finales y estrategia.</p>
+        <div class="kpis">
+          <div><b id="in-rating">1200</b><span>Nivel en puzzles</span></div>
+          <div><b id="in-racha">0</b><span>Racha</span></div>
+          <div><b id="in-lecs">0/0</b><span>Lecciones</span></div>
+          <div><b id="in-bot">—</b><span>Mejor victoria</span></div>
+        </div>
+        <div class="seguir">
+          <div><small>Tu próxima lección</small><strong id="in-sig"></strong></div>
+          <button type="button" class="claro" id="in-seguir">Continuar</button>
+          <button type="button" class="pri" data-ir="jugar">Jugar una partida</button>
+        </div>
+        <div class="meta"><small>Objetivo de hoy</small><strong id="in-meta"></strong><span class="barra"><i id="in-b-meta"></i></span></div>
+      </div>
+      <div>
+        <div id="in-tab"></div>
+        <p class="pie-hero">Morphy da mate con su última torre. París, 1858.</p>
+      </div>
+    </div></div>
+
+    <div class="secciones">
+      <button type="button" class="card sec" data-ir="jugar" data-g="♚"><span class="ic" aria-hidden="true">♚</span><strong>Jugar contra el bot</strong><span class="sub" id="in-t-jugar"></span></button>
+      <button type="button" class="card sec" data-ir="analizar" data-g="♘"><span class="ic" aria-hidden="true">♘</span><strong>Analizar partidas</strong><span class="sub">Revisa tus partidas de chess.com con Stockfish</span></button>
+      <button type="button" class="card sec" data-ir="puzzles" data-g="♞"><span class="ic" aria-hidden="true">♞</span><strong>Puzzles</strong><span class="sub" id="in-t-puzzles"></span></button>
+      <button type="button" class="card sec" data-ir="coordenadas" data-g="♙"><span class="ic" aria-hidden="true">♙&#xFE0E;</span><strong>Coordenadas</strong><span class="sub">Encuentra casillas contra el reloj</span></button>
+      <button type="button" class="card sec" data-ir="lecciones" data-g="♝"><span class="ic" aria-hidden="true">♝</span><strong>Lecciones</strong><span class="sub" id="in-t-lecciones"></span><span class="barra"><i id="in-b-lecciones"></i></span></button>
+      <button type="button" class="card sec" data-ir="aperturas" data-g="♜"><span class="ic" aria-hidden="true">♜</span><strong>Aperturas</strong><span class="sub" id="in-t-aperturas"></span><span class="barra"><i id="in-b-aperturas"></i></span></button>
+      <button type="button" class="card sec" data-ir="partidas" data-g="♛"><span class="ic" aria-hidden="true">♛</span><strong>Partidas famosas</strong><span class="sub" id="in-t-partidas"></span><span class="barra"><i id="in-b-partidas"></i></span></button>
+      <button type="button" class="card sec" data-ir="libros" data-g="♟&#xFE0E;"><span class="ic" aria-hidden="true">♟&#xFE0E;</span><strong>Libros recomendados</strong><span class="sub" id="in-t-libros"></span></button>
+    </div>
+  </section>
+
+  <!-- ================= JUGAR ================= -->
+  <section id="v-jugar" hidden>
+    <div class="cab"><span class="medalla" aria-hidden="true">♚</span><div><h1>Jugar contra el bot</h1><p>Diez niveles, desde uno que regala piezas hasta uno que piensa varios segundos cada jugada.</p></div></div>
+    <div class="vista">
+      <div>
+        <div class="jugador" id="j-fila-bot"><span class="avatar" aria-hidden="true"><svg viewBox="0 0 45 45"><use id="j-av-bot" href="#pz-bK"/></svg></span><div class="quien"><strong id="j-nom-bot"></strong><span class="mat" id="j-mat-bot" aria-label="Piezas que capturó el bot"></span></div><div class="reloj" id="j-r-bot" aria-label="Reloj del bot" hidden><i class="aguja" aria-hidden="true"></i><b></b><span class="resto" aria-hidden="true"><i></i></span></div></div>
+        <div id="j-tab"></div>
+        <div class="jugador" id="j-fila-yo"><span class="avatar" aria-hidden="true"><svg viewBox="0 0 45 45"><use id="j-av-yo" href="#pz-bK"/></svg></span><div class="quien"><strong id="j-nom-yo"></strong><span class="mat" id="j-mat-yo" aria-label="Piezas que capturaste"></span></div><div class="reloj" id="j-r-yo" aria-label="Tu reloj" hidden><i class="aguja" aria-hidden="true"></i><b></b><span class="resto" aria-hidden="true"><i></i></span></div></div>
+      </div>
+      <aside class="panel-juego">
+        <div class="card"><div id="j-estado" class="estado">Tu turno.</div><p class="practica" id="j-practica" hidden></p>
+          <button type="button" id="j-revisar" class="pri" style="margin-top:10px;width:100%" hidden>Revisar la partida</button></div>
+        <div class="card jug-card">
+          <div class="cab-jug"><h3>Jugadas</h3><span class="sub" id="j-record"></span></div>
+          <div class="jugadas tabla" id="j-jugadas"></div>
+          <p class="sub" style="margin:10px 0 0">Mientras el bot piensa puedes dejar preparada tu jugada<span class="solo-raton">; clic derecho la cancela</span><span class="solo-tactil">; toca el tablero para cancelarla</span>.</p>
+        </div>
+        <div class="card acciones">
+          <div class="herr">
+            <button type="button" id="j-deshacer">Deshacer</button>
+            <button type="button" id="j-pista">Pista</button>
+            <button type="button" id="j-girar">Girar</button>
+            <button type="button" id="j-rendir">Rendirse</button>
+          </div>
+          <button type="button" id="j-nueva" class="pri">Nueva partida</button>
+        </div>
+        <details class="card ajustes" id="j-ajustes" open>
+          <summary><span>Configurar partida</span><small id="j-resumen"></small></summary>
+          <label for="j-nivel"><h3>Nivel del bot: <span id="j-nivel-n"></span></h3></label>
+          <input type="range" id="j-nivel" min="1" max="10" step="1" value="3">
+          <p class="sub" style="margin-top:6px">El número entre paréntesis es una fuerza aproximada, parecida al rating de chess.com. Los niveles 1 a 4 cometen errores a propósito.</p>
+          <h3 style="margin-top:18px">Ritmo</h3>
+          <div class="ritmos" id="j-tiempos" role="group" aria-label="Ritmo de juego"></div>
+          <p class="sub" id="j-ritmo-txt" style="margin:10px 0 14px"></p>
+          <h3>Color</h3>
+          <div class="fila">
+            <button type="button" id="j-blancas" aria-pressed="true">Blancas</button>
+            <button type="button" id="j-negras" aria-pressed="false">Negras</button>
+            <button type="button" id="j-azar" aria-pressed="false">Al azar</button>
+          </div>
+        </details>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ================= ANALIZAR ================= -->
+  <section id="v-analizar" hidden>
+    <div class="cab"><span class="medalla" aria-hidden="true">♘</span><div><h1>Analizar</h1><p>Pega una partida tuya de chess.com y mira jugada por jugada dónde te equivocaste.</p></div></div>
+    <div class="vista">
+      <div>
+        <div class="an-tab"><div class="evalbar" id="an-barra" aria-label="Evaluación"><i></i><span></span></div><div id="an-tab"></div></div>
+        <div class="nav-jug" style="margin-top:6px">
+          <button type="button" id="an-ini" aria-label="Al principio">«</button><button type="button" id="an-atras" aria-label="Jugada anterior">‹</button>
+          <button type="button" id="an-adel" aria-label="Jugada siguiente">›</button><button type="button" id="an-fin" aria-label="Al final">»</button>
+          <button type="button" id="an-girar" aria-label="Girar tablero">⇅</button>
+        </div>
+      </div>
+      <aside>
+        <div class="card"><h3 id="an-titulo"></h3><p class="nota" id="an-coment" hidden></p><p class="sub" id="an-progreso"></p><p class="sub" id="an-motor-nombre"></p>
+          <div class="fila" style="margin-top:8px">
+            <button type="button" id="an-revisar" class="pri">Revisar la partida</button>
+            <button type="button" id="an-error">Siguiente error</button>
+            <button type="button" id="an-volver" hidden>Volver a la partida</button>
+          </div>
+          <label class="sub" style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="an-motor"> Mostrar la mejor jugada del motor en cada posición</label>
+        </div>
+        <div class="card" id="an-resumen" hidden><h3>Resumen</h3><table class="resumen-tabla" id="an-tabla"></table></div>
+        <div class="card"><h3>Jugadas</h3><div class="jugadas tabla" id="an-jugadas"></div><p class="sub" style="margin-top:8px">Flechas del teclado para avanzar y retroceder. Si mueves otra pieza, se abre una variante.</p></div>
+        <div class="card">
+          <h3>Cargar una partida</h3>
+          <p class="sub" style="margin-bottom:8px">En chess.com abre la partida, pulsa Compartir, pestaña PGN, y copia el texto. También sirve una posición en formato FEN.</p>
+          <label for="an-pgn" class="sub">PGN o FEN</label>
+          <textarea id="an-pgn" placeholder="[Event &quot;Live Chess&quot;] 1. e4 e5 2. Nf3 …"></textarea>
+          <label for="an-yo" class="sub" style="display:block;margin:8px 0 4px">Tu usuario (opcional, para marcar tus jugadas)</label>
+          <input type="text" id="an-yo" autocomplete="off" spellcheck="false">
+          <div class="fila" style="margin-top:10px"><button type="button" id="an-cargar" class="pri">Cargar y revisar</button><button type="button" id="an-nuevo">Tablero vacío</button></div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ================= COORDENADAS ================= -->
+  <section id="v-coordenadas" hidden>
+    <div class="cab"><span class="medalla" aria-hidden="true">♙&#xFE0E;</span><div><h1>Coordenadas</h1><p>Toca la casilla que aparece. Ver el tablero sin pensar te hace calcular más rápido.</p></div></div>
+    <div class="vista">
+      <div id="co-tab"></div>
+      <aside>
+        <div class="card"><div id="co-estado" class="estado">Pulsa Empezar: tienes 30 segundos.</div></div>
+        <div class="card"><div class="objetivo" id="co-obj" aria-live="polite">—</div>
+          <div class="rush"><div><b id="co-tiempo">30</b><span>Segundos</span></div><div><b id="co-pts">0</b><span>Aciertos</span></div><div><b id="co-rec">0</b><span>Récord</span></div></div>
+          <button type="button" id="co-empezar" class="pri" style="width:100%">Empezar</button>
+        </div>
+        <div class="card">
+          <p class="sub" style="margin-bottom:6px">Ver el tablero desde</p>
+          <div class="fila"><button type="button" id="co-w" aria-pressed="true">Blancas</button><button type="button" id="co-b" aria-pressed="false">Negras</button></div>
+          <label class="sub" style="display:flex;gap:8px;align-items:center;margin-top:12px"><input type="checkbox" id="co-letras"> Mostrar letras y números en el borde (más fácil)</label>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ================= PUZZLES ================= -->
+  <section id="v-puzzles" hidden>
+    <div class="cab"><span class="medalla" aria-hidden="true">♞</span><div><h1>Puzzles</h1><p>Encuentra la mejor jugada. Tu nivel sube cuando aciertas y baja cuando fallas.</p></div></div>
+    <div class="vista">
+      <div id="pz-tab"></div>
+      <aside>
+        <div class="card"><div id="pz-estado" class="estado">Cargando puzzles…</div></div>
+        <div class="card">
+          <label for="pz-modo"><h3>Modo</h3></label>
+          <select id="pz-modo" style="width:100%"><option value="normal">Normal: tu nivel sube y baja</option><option value="errores">Mis errores: repasa los que fallaste</option><option value="t3">Contrarreloj: 3 minutos</option><option value="t5">Contrarreloj: 5 minutos</option><option value="sup">Supervivencia: 3 errores y fuera</option></select>
+          <p class="sub" id="pz-modo-info" style="margin-top:8px"></p>
+          <div id="pz-rush" hidden>
+            <div class="rush"><div><b id="pz-r-tiempo">—</b><span>Tiempo</span></div><div><b id="pz-r-pts">0</b><span>Resueltos</span></div><div><b id="pz-r-vidas">0</b><span>Errores</span></div></div>
+            <button type="button" id="pz-r-empezar" class="pri" style="width:100%">Empezar</button>
+            <p class="sub" id="pz-r-record" style="margin-top:8px"></p>
+          </div>
+        </div>
+        <div class="card fila" id="pz-botones">
+          <button type="button" id="pz-pista">Pista</button>
+          <button type="button" id="pz-sol">Ver solución</button>
+          <button type="button" id="pz-otra" class="pri">Siguiente</button>
+        </div>
+        <div class="card" id="pz-cifras"><div class="cifras">
+          <div><b id="pz-rating">1200</b><span>Tu nivel</span></div>
+          <div><b id="pz-racha">0</b><span>Racha</span></div>
+          <div><b id="pz-hoy">0</b><span>Resueltos hoy</span></div>
+        </div></div>
+        <div class="card" id="pz-temacard">
+          <label for="pz-tema"><h3>Tema</h3></label>
+          <select id="pz-tema" style="width:100%"></select>
+          <p class="sub" id="pz-info" style="margin-top:10px"></p>
+          <div class="tags" id="pz-tags"></div>
+        </div>
+        <p class="sub" id="pz-fuente">Puzzles de la base pública de Lichess (dominio público).</p>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ================= LECCIONES ================= -->
+  <section id="v-lecciones" hidden>
+    <div class="cab"><span class="medalla" aria-hidden="true">♝</span><div><h1>Lecciones</h1><p>Un curso completo en cinco partes: fundamentos, táctica, mates, finales y estrategia.</p></div></div>
+    <div class="vista">
+      <div id="le-tab"></div>
+      <aside>
+        <div class="card">
+          <p class="kicker" id="le-cat"></p>
+          <h2 id="le-titulo"></h2>
+          <p class="sub" id="le-paso"></p>
+          <p id="le-texto" style="font-size:17px"></p>
+          <div id="le-estado" class="estado" hidden></div>
+          <div id="le-tarea" class="fila" style="margin-top:12px" hidden>
+            <button type="button" id="le-pista">Pista</button>
+            <button type="button" id="le-reintentar">Reintentar</button>
+          </div>
+          <button type="button" id="le-practicar" class="pri" style="margin-top:12px" hidden>Practicar esta posición contra el bot</button>
+          <div id="le-linea" hidden>
+            <div class="nota" id="le-nota" style="margin-top:12px"></div>
+            <div class="fila" style="margin-top:10px">
+              <button type="button" id="le-ini" aria-label="Al inicio">⏮</button>
+              <button type="button" id="le-ant" aria-label="Jugada anterior">◀</button>
+              <button type="button" id="le-sig" aria-label="Jugada siguiente" class="pri">▶</button>
+              <button type="button" id="le-fin" aria-label="Al final">⏭</button>
+            </div>
+            <div class="jugadas" id="le-jug" style="margin-top:10px"></div>
+          </div>
+        </div>
+        <div class="card fila">
+          <button type="button" id="le-prev">Paso anterior</button>
+          <button type="button" id="le-next" class="pri">Siguiente paso</button>
+        </div>
+      </aside>
+    </div>
+    <div id="le-lista"></div>
+  </section>
+
+  <!-- ================= APERTURAS ================= -->
+  <section id="v-aperturas" hidden>
+    <div class="cab"><span class="medalla" aria-hidden="true">♜</span><div><h1>Aperturas</h1><p>Aprende cada línea jugada a jugada y después practícala de memoria contra el tablero.</p></div></div>
+    <div class="vista">
+      <div id="ap-tab"></div>
+      <aside>
+        <div class="card">
+          <h2 id="ap-nombre"></h2>
+          <p class="sub" id="ap-meta"></p>
+          <p id="ap-idea"></p>
+          <label for="ap-linea" class="sub">Línea</label>
+          <select id="ap-linea" style="width:100%;margin-top:4px"></select>
+        </div>
+        <div class="card">
+          <div class="fila" style="margin-bottom:12px">
+            <button type="button" id="ap-m-ap" aria-pressed="true">Aprender</button>
+            <button type="button" id="ap-m-pr" aria-pressed="false">Practicar</button>
+          </div>
+          <div id="ap-estado" class="estado"></div>
+          <div class="nota" id="ap-nota" style="margin-top:12px"></div>
+          <div class="fila" style="margin-top:12px" id="ap-nav">
+            <button type="button" id="ap-ini" aria-label="Al inicio">⏮</button>
+            <button type="button" id="ap-ant" aria-label="Jugada anterior">◀</button>
+            <button type="button" id="ap-sig" aria-label="Jugada siguiente" class="pri">▶</button>
+            <button type="button" id="ap-fin" aria-label="Al final">⏭</button>
+          </div>
+          <div class="fila" style="margin-top:12px" id="ap-prnav" hidden>
+            <button type="button" id="ap-ver">Mostrar jugada</button>
+            <button type="button" id="ap-rei" class="pri">Empezar de nuevo</button>
+          </div>
+        </div>
+        <div class="card"><h3>Jugadas</h3><div class="jugadas" id="ap-jug"></div></div>
+        <div class="card"><h3>Planes típicos</h3><ul id="ap-planes" style="margin:0;padding-left:20px"></ul></div>
+      </aside>
+    </div>
+    <div id="ap-lista"></div>
+  </section>
+
+  <!-- ================= PARTIDAS ================= -->
+  <section id="v-partidas" hidden>
+    <div class="cab"><span class="medalla" aria-hidden="true">♛</span><div><h1>Partidas famosas</h1><p>Las partidas que todo ajedrecista conoce, comentadas jugada a jugada.</p></div></div>
+    <div class="vista">
+      <div id="pa-tab"></div>
+      <aside>
+        <div class="card">
+          <h2 id="pa-titulo"></h2>
+          <p class="sub" id="pa-meta"></p>
+          <p id="pa-leccion"></p>
+          <p class="sub" id="pa-paso"></p>
+          <div class="nota" id="pa-nota"></div>
+          <div class="fila" style="margin-top:12px">
+            <button type="button" id="pa-ini" aria-label="Al inicio">⏮</button>
+            <button type="button" id="pa-ant" aria-label="Jugada anterior">◀</button>
+            <button type="button" id="pa-sig" aria-label="Jugada siguiente" class="pri">▶</button>
+            <button type="button" id="pa-fin" aria-label="Al final">⏭</button>
+            <button type="button" id="pa-auto">Reproducir</button>
+            <button type="button" id="pa-girar">Girar</button>
+          </div>
+        </div>
+        <div class="card"><h3>Jugadas</h3><div class="jugadas" id="pa-jug"></div></div>
+      </aside>
+    </div>
+    <h3 class="grupo">Todas las partidas</h3>
+    <div class="lista" id="pa-lista"></div>
+  </section>
+
+  <!-- ================= LIBROS ================= -->
+  <section id="v-libros" hidden>
+    <div class="cab"><span class="medalla" aria-hidden="true">♗</span><div><h1>Libros recomendados</h1><p>Clásicos para seguir aprendiendo, ordenados por nivel. Cada uno indica qué parte de esta app trabaja lo mismo.</p></div></div>
+    <div id="li-lista"></div>
+  </section>
+
+  <!-- ================= PROGRESO ================= -->
+  <section id="v-progreso" hidden>
+    <div class="cab"><span class="medalla" aria-hidden="true">♖</span><div><h1>Mi progreso</h1><p id="pr-guardado"></p></div></div>
+    <div class="vista dos">
+      <div class="card">
+        <h3>Nivel en puzzles</h3>
+        <div class="cifras" style="margin-bottom:16px">
+          <div><b id="pr-rating"></b><span>Nivel actual</span></div>
+          <div><b id="pr-total"></b><span>Puzzles jugados</span></div>
+          <div><b id="pr-acierto"></b><span>Acierto</span></div>
+        </div>
+        <div class="barras" id="pr-barras" aria-label="Evolución del nivel"></div>
+        <p class="sub" id="pr-rango" style="margin-top:6px"></p>
+        <p class="sub">Mejor racha: <b id="pr-racha"></b></p>
+      </div>
+      <div class="card"><h3>Puzzles por tema</h3><div id="pr-temas"></div></div>
+    </div>
+    <div class="vista dos" style="margin-top:18px">
+      <div class="card"><h3>Objetivo diario</h3>
+        <p class="sub">Un día cuenta como cumplido con los puzzles del objetivo y además una lección, una partida contra el bot o un análisis.</p>
+        <label for="pr-meta" class="sub" style="display:block;margin:10px 0 6px">Puzzles por día</label>
+        <select id="pr-meta"><option value="5">5 puzzles</option><option value="10">10 puzzles</option><option value="20">20 puzzles</option><option value="30">30 puzzles</option></select>
+        <div class="cifras" style="margin-top:14px"><div><b id="pr-dias"></b><span>Días seguidos</span></div><div><b id="pr-mejor-dias"></b><span>Mejor racha de días</span></div><div><b id="pr-mes"></b><span>Días cumplidos este mes</span></div></div>
+      </div>
+      <div class="card"><h3 id="pr-cal-t">Calendario</h3><div class="calendario" id="pr-cal"></div><p class="sub" style="margin-top:8px">Verde fuerte: objetivo cumplido. Verde claro: entrenaste algo.</p></div>
+    </div>
+    <div class="vista dos" style="margin-top:18px">
+      <div class="card"><h3>Partidas contra el bot</h3><p class="sub">Ganadas-tablas-perdidas por nivel.</p><div id="pr-bot"></div></div>
+      <div class="card"><h3>Aperturas</h3><p class="sub" id="pr-lec"></p><p class="sub">Una línea queda dominada al practicarla 3 veces sin errores.</p><div id="pr-aps"></div></div>
+    </div>
+  </section>
+</main>
+<footer><div class="in"><p>Mi escuela de ajedrez · gratis y sin anuncios</p><p>Puzzles de la base pública de Lichess (dominio público). Motor Stockfish 19 vía stockfish.js (GPLv3, licencia en motor/LICENCIA-stockfish.txt). Piezas «cburnett» de Colin M.L. Burnett (GPLv2+). Lecciones y comentarios escritos para esta app.</p></div></footer>
+
+<script src="motor.js"></script>
+<script src="analisis.js"></script>
+<script src="aperturas.js"></script>
+<script src="aperturas-mas.js"></script>
+<script src="lecciones.js"></script>
+<script src="partidas.js"></script>
+<script src="ui/base.js"></script>
+<script src="ui/objetivo.js"></script>
+<script src="ui/sonido.js"></script>
+<script src="ui/tablero.js"></script>
+<script src="ui/linea.js"></script>
+<script src="ui/reloj.js"></script>
+<script src="ui/jugar.js"></script>
+<script src="ui/motor-analisis.js"></script>
+<script src="ui/analizar.js"></script>
+<script src="ui/puzzles.js"></script>
+<script src="ui/coordenadas.js"></script>
+<script src="ui/aperturas.js"></script>
+<script src="ui/lecciones.js"></script>
+<script src="ui/biblioteca.js"></script>
+<script src="ui/progreso.js"></script>
+<script src="ui/nav-movil.js"></script>
+<script>App.iniciar();
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});</script>
+</body>
+</html>
